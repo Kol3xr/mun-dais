@@ -132,6 +132,14 @@
             <i data-lucide="arrow-right" class="w-4 h-4"></i>
           </button>
 
+          <button type="button" onclick="openSimulationSetup()" class="w-full py-3.5 px-5 rounded-2xl bg-[#FAF8F3] hover:bg-[#EAE3D2] border-2 border-[#D4A843] text-[#143622] font-extrabold text-sm shadow-sm transition-all flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2">
+              <i data-lucide="bot" class="w-4 h-4 text-[#B57E18]"></i>
+              <span>Simulation Mode (AI + Human)</span>
+            </span>
+            <span class="px-2 py-0.5 rounded-full bg-[#D4A843]/25 text-[#8C6411] text-[10px] font-extrabold uppercase tracking-wider">Sub-Mode</span>
+          </button>
+
           <button id="landingResumeBtn" type="button" onclick="resumeSavedSession()" class="hidden w-full py-3.5 px-5 rounded-2xl bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-[#143622] font-extrabold text-sm transition-all flex items-center justify-center gap-2">
             <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
             <span id="landingResumeText">Resume Saved Session</span>
@@ -631,6 +639,325 @@
           </div>
         </div>
       </main>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 5: SIMULATION MODE SETUP (COMMITTEE, ROLE, HUMAN/AI PORTFOLIOS)  -->
+  <!-- ======================================================================= -->
+  <section id="screen-sim-setup" class="hidden min-h-screen flex flex-col">
+    <header class="w-full max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="switchScreen('landing')" class="px-3 py-1.5 rounded-full bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5">
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          <span>BACK</span>
+        </button>
+        <div class="font-extrabold text-base text-[#143622] flex items-center gap-1.5">
+          <i data-lucide="bot" class="w-4 h-4 text-[#D4A843]"></i>
+          <span>GAVELLING // SIMULATION MODE</span>
+        </div>
+      </div>
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF8F3] border border-[#DED6C6] text-xs font-bold text-[#143622]">
+        <span class="w-2 h-2 rounded-full bg-[#D4A843]"></span>
+        <span>Unlimited Human &amp; AI Portfolios</span>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left Card: Committee, Agenda, Entry Role & Roster Input -->
+      <div class="lg:col-span-6 gavelling-card p-6 space-y-5">
+        <!-- Step 1: Committee & Agenda -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#143622] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h2 class="font-extrabold text-base text-[#1A1A18]">Committee &amp; Agenda</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1">Committee Name</label>
+              <input id="simCommitteeInput" type="text" oninput="syncSimSetupMeta()" placeholder="e.g. UNSC, UNHRC, Lok Sabha" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1">Agenda / Topic</label>
+              <input id="simAgendaInput" type="text" oninput="syncSimSetupMeta()" placeholder="e.g. Securing Maritime Trade Routes" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1">GSL Speech Time</label>
+              <select id="simGslTimeSelect" onchange="syncSimSetupMeta()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold focus:outline-none focus:border-[#143622]">
+                <option value="45">45 seconds (Fast)</option>
+                <option value="60">60 seconds (1 min)</option>
+                <option value="90" selected>90 seconds (Standard)</option>
+                <option value="120">120 seconds (2 min)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1">AI Speech Pacing</label>
+              <select id="simAiPaceSelect" onchange="syncSimSetupMeta()" class="w-full px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold focus:outline-none focus:border-[#143622]">
+                <option value="realtime">Full Allotted Timer</option>
+                <option value="smart" selected>Smart Reading Pace (Auto-Finish)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <hr class="border-[#DED6C6]" />
+
+        <!-- Step 2: Role Selection (Chair vs Human Delegate + Name) -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#143622] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+            <h2 class="font-extrabold text-base text-[#1A1A18]">Are you a Chair or Human Delegate?</h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button id="simRoleDelegateBtn" type="button" onclick="setSimEntryRole('DELEGATE')" class="p-3.5 rounded-2xl border-2 text-left transition-all bg-[#143622] text-white border-[#143622]">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">Human Delegate</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#D4A843] text-[#1A1A18] font-extrabold">AI = Chair</span>
+              </div>
+              <p class="text-[11px] opacity-80 mt-1">AI runs the dais automatically. Delegates do NOT get Chair powers.</p>
+            </button>
+
+            <button id="simRoleChairBtn" type="button" onclick="setSimEntryRole('CHAIR')" class="p-3.5 rounded-2xl border-2 text-left transition-all bg-white text-[#1A1A18] border-[#DED6C6] hover:bg-[#EAE3D2]">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-sm">Human Chair</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-[#EAE3D2] text-[#1A1A18] font-extrabold">Full Dais</span>
+              </div>
+              <p class="text-[11px] text-[#6B675E] mt-1">You chair the committee with full control over speakers, points &amp; votes.</p>
+            </button>
+          </div>
+
+          <div>
+            <label id="simYourNameLabel" class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1">Your Name (e.g. Sharvesh, Mithun, Hrithvi)</label>
+            <input id="simYourNameInput" type="text" oninput="syncSimSetupMeta()" placeholder="Type your name..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            <p class="text-[11px] text-[#7D776B] mt-1">You can also assign separate player names (e.g. Sharvesh, Mithun, Hrithvi) on each Human portfolio on the right.</p>
+          </div>
+        </div>
+
+        <hr class="border-[#DED6C6]" />
+
+        <!-- Step 3: Insert Delegate List -->
+        <div class="space-y-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#143622] text-white text-xs font-extrabold flex items-center justify-center">3</span>
+            <h2 class="font-extrabold text-base text-[#1A1A18]">Delegate List</h2>
+          </div>
+
+          <form onsubmit="addSimSingleDelegate(event)" class="flex gap-2">
+            <input id="simSingleDelInput" type="text" placeholder="Add country or portfolio (e.g. China, India, Russia)..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            <button type="submit" class="px-4 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">+ Add</button>
+          </form>
+
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="addSimBundle('P5')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">🌐 P5 +5</button>
+            <button type="button" onclick="addSimBundle('BRICS+')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">🌍 BRICS+ +10</button>
+            <button type="button" onclick="addSimBundle('UNSC')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">🇺🇳 UNSC +15</button>
+            <button type="button" onclick="addSimBundle('G7')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">🏛️ G7 +7</button>
+            <button type="button" onclick="addSimBundle('LOK_SABHA')" class="px-2.5 py-1 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">🇮🇳 Lok Sabha +12</button>
+          </div>
+
+          <div class="relative">
+            <textarea id="simPasteListInput" rows="3" placeholder="Paste delegate list (one per line or comma-separated)&#10;China, Russia, India, United States, France..." class="w-full p-3 rounded-2xl bg-white border border-[#DED6C6] text-xs font-semibold focus:outline-none focus:border-[#143622] resize-none"></textarea>
+            <button type="button" onclick="simAutoAddPastedList()" class="mt-2 sm:mt-0 sm:absolute sm:bottom-2.5 sm:right-2.5 px-3.5 py-1.5 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-[11px] font-extrabold flex items-center gap-1">
+              <i data-lucide="sparkles" class="w-3 h-3 text-[#D4A843]"></i>
+              <span>ADD LIST</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Card: Select Human vs AI Portfolios (No Limit!) -->
+      <div class="lg:col-span-6 gavelling-card p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-extrabold text-lg text-[#143622]">Select Human Portfolios</h2>
+              <p class="text-xs text-[#6B675E]">Click any portfolio to assign a <strong>Human</strong>. Unselected portfolios run as <strong>AI</strong>.</p>
+            </div>
+            <div class="flex items-center gap-1.5 text-[11px] font-extrabold">
+              <span id="simHumanCountBadge" class="px-2.5 py-1 rounded-full bg-[#143622] text-white font-mono">0 Human</span>
+              <span id="simAiCountBadge" class="px-2.5 py-1 rounded-full bg-[#EAE3D2] text-[#1A1A18] font-mono">0 AI</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="simSetAllPortfoliosControl('HUMAN')" class="px-3 py-1 rounded-xl bg-[#143622]/10 hover:bg-[#143622] text-[#143622] hover:text-white text-[11px] font-extrabold transition-colors">Set All Human</button>
+            <button type="button" onclick="simSetAllPortfoliosControl('AI')" class="px-3 py-1 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-[#1A1A18] text-[11px] font-extrabold transition-colors">Set All AI</button>
+            <button type="button" onclick="simClearAllPortfolios()" class="ml-auto text-[11px] font-bold text-[#B91C1C] hover:underline">Clear Roster</button>
+          </div>
+        </div>
+
+        <div id="simSetupPortfolioGrid" class="flex-1 min-h-[300px] max-h-[460px] overflow-y-auto p-3 rounded-2xl bg-[#EFE9DC] border border-[#DED6C6] space-y-2"></div>
+
+        <div class="space-y-3">
+          <div id="simChairLockNotice" class="p-3 rounded-2xl bg-[#143622]/10 border border-[#143622]/20 text-xs font-bold text-[#143622] flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+            <span>AI Chair will automatically preside. Delegates have no Chair powers.</span>
+          </div>
+
+          <button id="simLaunchBtn" type="button" onclick="launchSimulation()" disabled class="w-full py-4 px-5 rounded-2xl bg-[#EAE3D2] text-[#7D776B] font-extrabold text-sm transition-all cursor-not-allowed">
+            Launch MUN Simulation — Add Committee, Agenda &amp; Delegates
+          </button>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 6: LIVE MUN SIMULATION WORKSPACE                                 -->
+  <!-- ======================================================================= -->
+  <section id="screen-sim-live" class="hidden min-h-screen flex flex-col lg:flex-row p-3 gap-3">
+    <!-- Left Forest Green Committee Roster -->
+    <aside class="w-full lg:w-[300px] xl:w-[320px] shrink-0 rounded-[26px] bg-[#143622] text-white p-4 flex flex-col gap-3 shadow-xl lg:h-[calc(100vh-24px)] lg:sticky lg:top-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#D4A843]">MUN Simulation</div>
+          <h2 id="simSbCommittee" class="font-extrabold text-lg leading-tight truncate">Committee</h2>
+          <div id="simSbAgenda" class="text-[11px] text-white/75 font-medium truncate mt-0.5">Agenda</div>
+        </div>
+        <button type="button" onclick="exitSimulationToSetup()" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/80" title="Back to Simulation Setup">
+          <i data-lucide="settings-2" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <!-- Chair Identity Badge -->
+      <div id="simSbChairCard" class="p-3 rounded-2xl bg-[#0D2417] border border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-lg">🤖</span>
+          <div class="min-w-0">
+            <div id="simSbChairTitle" class="text-xs font-extrabold text-white truncate">AI Presiding Officer</div>
+            <div id="simSbChairSub" class="text-[10px] text-[#D4A843] font-bold">Chair Powers Locked</div>
+          </div>
+        </div>
+        <span id="simSbPhasePill" class="px-2 py-0.5 rounded-full bg-[#D4A843]/20 text-[#D4A843] text-[9px] font-extrabold uppercase shrink-0">LIVE</span>
+      </div>
+
+      <!-- Majority Counters -->
+      <div class="grid grid-cols-3 gap-1.5">
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">Present</div>
+          <div id="simSbPresent" class="font-mono font-extrabold text-sm text-[#D4A843]">0</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">2/3 Maj</div>
+          <div id="simSbSpecial" class="font-mono font-extrabold text-sm">0</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">1/2+1</div>
+          <div id="simSbSimple" class="font-mono font-extrabold text-sm">0</div>
+        </div>
+      </div>
+
+      <!-- Delegates Roster (Shows AI vs Human Player Name, Hand Raised, Vote) -->
+      <div class="text-[10px] font-extrabold uppercase tracking-wider text-white/50 px-1">Committee Floor</div>
+      <div id="simSbRoster" class="flex-1 overflow-y-auto forest-scroll space-y-1.5 pr-1 min-h-[220px]"></div>
+
+      <button type="button" onclick="switchScreen('landing')" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-[#B91C1C] text-xs font-extrabold text-white transition-colors">
+        Exit Simulation
+      </button>
+    </aside>
+
+    <!-- Right Main Simulation Stage + Transcript -->
+    <div class="flex-1 flex flex-col gap-3 min-w-0">
+      <!-- Top Bar -->
+      <header class="gavelling-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="simTopModeBadge" class="px-3 py-1 rounded-full bg-[#143622] text-white text-xs font-extrabold uppercase tracking-wider">Roll Call</span>
+          <span id="simTopTopicText" class="text-xs font-bold text-[#57534A] truncate max-w-[300px]">Opening Committee</span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Integrated Simulation Chits Button -->
+          <button type="button" onclick="toggleSimChitPanel()" class="px-3 py-1.5 rounded-xl bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-extrabold text-[#143622] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="mail" class="w-3.5 h-3.5 text-[#B57E18]"></i>
+            <span>Chits</span>
+            <span id="simTopChitBadge" class="px-1.5 py-0.5 rounded-full bg-[#143622] text-white font-mono text-[10px]">0</span>
+          </button>
+
+          <!-- CHAIR-ONLY CONTROLS: STRICTLY HIDDEN WHEN AI IS CHAIR / USER IS DELEGATE -->
+          <div id="simChairOnlyControls" class="hidden items-center gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B57E18] px-1">Chair:</span>
+            <button type="button" onclick="simChairAskQuestionPrompt()" class="px-2.5 py-1.5 rounded-xl bg-[#D4A843] hover:bg-[#B57E18] text-[#1A1A18] text-[11px] font-extrabold">Ask Q</button>
+            <button type="button" onclick="simChairOpenMotionsFloor()" class="px-2.5 py-1.5 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-[11px] font-extrabold">Motions</button>
+            <button type="button" onclick="simChairReturnToGsl()" class="px-2.5 py-1.5 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-[#1A1A18] text-[11px] font-extrabold">GSL</button>
+            <button type="button" onclick="simChairForceNext()" class="px-2.5 py-1.5 rounded-xl bg-[#B91C1C]/15 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-[11px] font-extrabold">Next</button>
+          </div>
+
+          <div id="simDelegateLockedBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EFE9DC] border border-[#DED6C6] text-[11px] font-extrabold text-[#57534A]">
+            <i data-lucide="lock" class="w-3 h-3 text-[#B57E18]"></i>
+            <span>Delegate Mode (AI Chair Active)</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Per-Delegate Screen Perspective Switcher (Varying Screens per Delegate / Chair) -->
+      <div id="simPerspectiveBar" class="gavelling-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 bg-[#EFE9DC]">
+        <div class="flex flex-wrap items-center gap-1.5" id="simPerspectiveTabs"></div>
+        <div id="simActiveSeatMeta" class="text-[11px] font-extrabold text-[#143622]"></div>
+      </div>
+
+      <!-- Chair Ruling Banner -->
+      <div id="simChairBanner" class="rounded-[22px] bg-[#143622] text-white px-5 py-3.5 shadow-md flex items-center gap-3 transition-colors">
+        <div class="w-9 h-9 rounded-xl bg-[#D4A843] text-[#1A1A18] flex items-center justify-center shrink-0">
+          <i data-lucide="gavel" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#D4A843]" id="simChairAnnouncementLabel">AI Chair Ruling</div>
+          <div id="simChairAnnouncementText" class="text-sm font-bold text-white leading-snug">Calling the committee to order...</div>
+        </div>
+        <div id="simAiThinkingPill" class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#D4A843] text-[11px] font-extrabold shrink-0">
+          <span class="w-2 h-2 rounded-full bg-[#D4A843] animate-ping"></span>
+          <span>AI Thinking...</span>
+        </div>
+      </div>
+
+      <!-- Integrated Simulation Chit Passing Panel (Per-Delegate Privacy + Chair Valid/Invalid Desk) -->
+      <section id="simChitPanel" class="hidden gavelling-card p-4 space-y-3 border-2 border-[#D4A843]">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="font-extrabold text-sm text-[#143622] flex items-center gap-1.5">
+              <i data-lucide="mail" class="w-4 h-4 text-[#B57E18]"></i>
+              <span id="simChitPanelTitle">Delegate Chit Desk</span>
+            </h3>
+            <p id="simChitPanelSub" class="text-[11px] text-[#6B675E]">Chits pass through Chair Discretion (Valid vs. Invalid).</p>
+          </div>
+          <button type="button" onclick="toggleSimChitPanel()" class="p-1.5 rounded-xl hover:bg-[#EAE3D2] text-[#1A1A18]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <form id="simChitComposeForm" onsubmit="simSendChit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+          <select id="simChitToSelect" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold"></select>
+          <select id="simChitCatSelect" class="sm:col-span-2 px-2.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">
+            <option value="PASSED">Passed Chit</option>
+            <option value="RAISED">Raised (To EB)</option>
+          </select>
+          <input id="simChitBodyInput" type="text" placeholder="Write sharp data-backed chit / POI / lobbying note..." class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold focus:outline-none focus:border-[#143622]" />
+          <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">Pass Chit</button>
+        </form>
+
+        <div id="simChitListsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto"></div>
+      </section>
+
+      <!-- Dynamic Stage Body -->
+      <main id="simStageContainer" class="flex-1 gavelling-card p-5 sm:p-7 flex flex-col justify-between gap-5 min-h-[420px]">
+      </main>
+
+      <!-- Live Committee Transcript -->
+      <section class="gavelling-card p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-[#143622] flex items-center gap-1.5">
+            <i data-lucide="scroll-text" class="w-3.5 h-3.5 text-[#D4A843]"></i>
+            <span>Live Committee Transcript</span>
+          </div>
+          <span id="simTranscriptCount" class="text-[11px] font-mono font-bold text-[#7D776B]">0 events</span>
+        </div>
+        <div id="simTranscriptLog" class="max-h-44 overflow-y-auto space-y-1.5 pr-1 text-xs"></div>
+      </section>
     </div>
   </section>
 
@@ -1173,7 +1500,7 @@
 
     function switchScreen(name, skipSave = false) {
       state.screen = name;
-      ['landing', 'setup', 'rollcall', 'session'].forEach(sc => {
+      ['landing', 'setup', 'rollcall', 'session', 'sim-setup', 'sim-live'].forEach(sc => {
         const el = document.getElementById(`screen-${sc}`);
         if (el) el.classList.toggle('hidden', sc !== name);
       });
@@ -1194,10 +1521,14 @@
         renderRollCall();
       } else if (name === 'session') {
         renderSession();
+      } else if (name === 'sim-setup') {
+        renderSimSetup();
+      } else if (name === 'sim-live') {
+        renderSimLive();
       }
 
       syncRoomCodeBadges();
-      if (!skipSave) saveState();
+      if (!skipSave && name !== 'sim-setup' && name !== 'sim-live') saveState();
       if (window.lucide) lucide.createIcons();
     }
 
@@ -3220,27 +3551,2653 @@
       if (window.lucide) lucide.createIcons();
     }
 
+    // =========================================================================
+    // MUN SIMULATION ENGINE (AI + UNLIMITED HUMAN PORTFOLIOS, AUTO AI CHAIR)
+    // =========================================================================
+    let sim = {
+      committee: '',
+      agenda: '',
+      entryRole: 'DELEGATE', // 'DELEGATE' (AI is Chair, no chair powers) | 'CHAIR' (Human Chair)
+      chairMode: 'AI',
+      userName: '',
+      gslSecs: 90,
+      aiPace: 'smart',
+      delegates: [], // { id, name, isHuman, playerName, attendance, speeches, warnings, notes }
+      activeViewSeat: null, // 'CHAIR' or a human delegate's portfolio name (varying screen per delegate!)
+      phase: 'ROLL_CALL', // ROLL_CALL | AGENDA_MOTION | AGENDA_VOTE | GSL_ENROLL | SPEAKING | POINTS_FLOOR | MOTION_FLOOR | MOTION_VOTE | UNMOD
+      debateMode: 'GSL', // GSL | MOD | UNMOD
+      debateTopic: "General Speakers' List",
+      speakerSecs: 90,
+      remSecs: 90,
+      queue: [], // portfolio names
+      currentSpeaker: null,
+      currentSpeechText: '',
+      currentSpeechDisplayed: '',
+      speechDelivered: false,
+      speechesSinceMotionPrompt: 0,
+      speechesSinceChairQ: 2, // ensures Chair asks questions occasionally, not too often
+      chairAnnouncement: '',
+      chairInterventionAlert: false,
+      // Motions & Voting
+      pendingMotions: [], // { id, proposer, type, topic, totalMins, spkSecs, isAgendaMotion }
+      activeVoteMotionIdx: 0,
+      currentVotes: {}, // portfolioName -> 'FOR' | 'AGAINST' | 'ABSTAIN'
+      voteResolved: false,
+      votePassed: false,
+      // Points, Chair Questions & Follow-ups
+      activePointQueue: [], // { id, asker, isChairQuestion, type, text, isHuman, answer, followUpRequested, followUpText, followUpAnswer, overruled, chairRuling, done }
+      activePointIdx: 0,
+      humanFollowUpCount: 0,
+      midSpeechPopp: null,
+      // Simulation Chits (Passed & Raised -> Valid vs Invalid via Chair Discretion)
+      chits: [], // { id, time, from, to, category, content, status: 'pending'|'valid'|'invalid', chairNote, reply, unreadBy }
+      chitPanelOpen: false,
+      // Unmod Lobbying
+      unmodChat: [], // { sender, text, time }
+      // Transcript
+      transcript: [],
+      aiBusy: false
+    };
+
+    let simTimerInterval = null;
+    let simTypeInterval = null;
+
+    // Distinct visual accents per delegate screen so each seat feels unmistakably different
+    const SEAT_THEMES = [
+      { ring: 'border-[#143622]', badge: 'bg-[#143622] text-white', soft: 'bg-[#143622]/10 text-[#143622]' },
+      { ring: 'border-[#1D4ED8]', badge: 'bg-[#1E3A8A] text-white', soft: 'bg-[#1E3A8A]/10 text-[#1E3A8A]' },
+      { ring: 'border-[#9A3412]', badge: 'bg-[#9A3412] text-white', soft: 'bg-[#9A3412]/10 text-[#9A3412]' },
+      { ring: 'border-[#6D28D9]', badge: 'bg-[#5B21B6] text-white', soft: 'bg-[#5B21B6]/10 text-[#5B21B6]' },
+      { ring: 'border-[#0F766E]', badge: 'bg-[#115E59] text-white', soft: 'bg-[#115E59]/10 text-[#115E59]' }
+    ];
+
+    function getSeatTheme(portfolioName) {
+      const humans = getSimHumans();
+      const idx = humans.findIndex(h => h.name === portfolioName);
+      return SEAT_THEMES[(idx >= 0 ? idx : 0) % SEAT_THEMES.length];
+    }
+
+    function clearSimTimers() {
+      if (simTimerInterval) { clearInterval(simTimerInterval); simTimerInterval = null; }
+      if (simTypeInterval) { clearInterval(simTypeInterval); simTypeInterval = null; }
+    }
+
+    function simSetBusy(busy) {
+      sim.aiBusy = busy;
+      const pill = document.getElementById('simAiThinkingPill');
+      if (pill) {
+        pill.classList.toggle('hidden', !busy);
+        pill.classList.toggle('inline-flex', busy);
+      }
+    }
+
+    function simAddTranscript(speaker, text, tag = 'INFO') {
+      sim.transcript.unshift({ time: nowClock(), speaker, text, tag });
+      const logEl = document.getElementById('simTranscriptLog');
+      const cntEl = document.getElementById('simTranscriptCount');
+      if (cntEl) cntEl.textContent = `${sim.transcript.length} events`;
+      if (logEl) {
+        logEl.innerHTML = sim.transcript.map(ev => {
+          const pillColors = {
+            CHAIR: 'bg-[#143622] text-[#D4A843]',
+            INTERVENE: 'bg-[#B91C1C] text-white',
+            SPEECH: 'bg-[#EAE3D2] text-[#1A1A18]',
+            MOTION: 'bg-[#D4A843]/25 text-[#8C6411]',
+            VOTE: 'bg-[#143622]/15 text-[#143622]',
+            POINT: 'bg-[#B91C1C]/15 text-[#B91C1C]',
+            CHIT: 'bg-[#1E3A8A]/15 text-[#1E3A8A]',
+            UNMOD: 'bg-white border border-[#DED6C6] text-[#57534A]'
+          };
+          return `
+            <div class="p-2.5 rounded-xl bg-white border border-[#DED6C6] flex items-start gap-2">
+              <span class="font-mono text-[10px] text-[#7D776B] shrink-0 mt-0.5">${ev.time}</span>
+              <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase shrink-0 ${pillColors[ev.tag] || 'bg-[#EAE3D2] text-[#1A1A18]'}">${esc(ev.tag)}</span>
+              <div class="min-w-0">
+                <span class="font-extrabold text-[#1A1A18]">${esc(ev.speaker)}:</span>
+                <span class="text-[#57534A]"> ${esc(ev.text)}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function simChairSay(msg, isIntervention = false) {
+      sim.chairAnnouncement = msg;
+      sim.chairInterventionAlert = isIntervention;
+      const el = document.getElementById('simChairAnnouncementText');
+      const banner = document.getElementById('simChairBanner');
+      if (el) el.textContent = msg;
+      if (banner) {
+        banner.className = isIntervention
+          ? 'rounded-[22px] bg-[#991B1B] text-white px-5 py-3.5 shadow-md flex items-center gap-3 transition-colors border-2 border-[#FCA5A5]'
+          : 'rounded-[22px] bg-[#143622] text-white px-5 py-3.5 shadow-md flex items-center gap-3 transition-colors';
+      }
+      const chairLabel = sim.chairMode === 'AI' ? 'AI Chair' : `Chair (${sim.userName || 'Dais'})`;
+      simAddTranscript(chairLabel, msg, isIntervention ? 'INTERVENE' : 'CHAIR');
+    }
+
+    // =========================================================================
+    // CHAIR DISCRETION ENGINE (SHUTS DOWN INAPPROPRIATE / UNPARLIAMENTARY INPUT)
+    // =========================================================================
+    const INAPPROPRIATE_PATTERNS = [
+      /\b(fuck|f\*ck|shit|bitch|asshole|bastard|dick|cock|pussy|slut|whore|cunt|retard|faggot|nigger|nigga|kys|kill yourself|rape|porn|sex|nude|boobs|penis|vagina|suck my|motherfucker|mc|bc|bhenchod|madarchod|chutiya|gandu|randi|harami|kutta|idiot|stupid|dumbass|moron|shut up|stfu|lmao|wtf|stfu|loser|trash|garbage|ugly)\b/i,
+      /\b(bomb your house|shoot you|murder you|terrorist scum|go die|eat shit|fuck off|screw you)\b/i
+    ];
+
+    function localDiscretionScreen(rawText) {
+      const txt = String(rawText || '').trim();
+      if (txt.length < 4) {
+        return { blocked: true, severity: 'minor', reason: 'Empty or non-substantive input. State a clear parliamentary point with facts.' };
+      }
+      for (const rx of INAPPROPRIATE_PATTERNS) {
+        if (rx.test(txt)) {
+          return {
+            blocked: true,
+            severity: 'severe',
+            reason: 'Unparliamentary language, profanity, or personal attack detected. This violates committee decorum.'
+          };
+        }
+      }
+      // Gibberish / keyboard smash detection
+      if (/(.)\1{5,}/.test(txt) || (/^[asdfghjklqwertyuiopzxcvbnm]{8,}$/i.test(txt) && !/[aeiou]/i.test(txt))) {
+        return {
+          blocked: true,
+          severity: 'minor',
+          reason: 'Disruptive or nonsensical submission. Keep all interventions serious and relevant to the agenda.'
+        };
+      }
+      return { blocked: false };
+    }
+
+    async function evaluateChairDiscretion(portfolioName, text, actionLabel) {
+      const localCheck = localDiscretionScreen(text);
+      if (localCheck.blocked) {
+        return localCheck;
+      }
+
+      // Secondary AI Chair discretion check for subtle insults, hate speech, sexual content, or total off-topic trolling
+      const prompt = `Evaluate this MUN ${actionLabel} by ${portfolioName} on agenda "${sim.agenda}":
+"${text}"
+Decide strictly as a firm, no-nonsense MUN Chair:
+Is it inappropriate, abusive, sexually explicit, hate speech, personal attack, trolling, or completely unrelated to "${sim.agenda}" (like talking about video games/memes/random nonsense)?
+Reply ONLY with either:
+ALLOW
+or
+BLOCK: <short 1-sentence stern Chair ruling explaining why it is out of order>`;
+
+      const verdict = await callSimGemini(prompt, () => 'ALLOW');
+      if (/^BLOCK\s*:/i.test(verdict)) {
+        return {
+          blocked: true,
+          severity: 'severe',
+          reason: verdict.replace(/^BLOCK\s*:/i, '').trim() || 'Ruled out of order by Chair Discretion.'
+        };
+      }
+      return { blocked: false };
+    }
+
+    function applyChairIntervention(portfolioName, reason, issueWarning = true) {
+      const del = getSimDelegate(portfolioName);
+      let warnText = '';
+      if (del && issueWarning) {
+        del.warnings = Math.min(3, (del.warnings || 0) + 1);
+        warnText = ` Formal Warning ${del.warnings}/3 issued to ${del.name}.`;
+        if (del.warnings >= 3) {
+          warnText += ` ${del.name} has reached 3 warnings and is suspended from raising points until reinstated by the Dais!`;
+        }
+      }
+      simChairSay(`ORDER! Delegate of ${portfolioName}, STOP right there. ${reason} Struck from the committee record.${warnText}`, true);
+      toast(`Chair intervened on ${portfolioName}!${del ? ` (Warning ${del.warnings}/3)` : ''}`, 'crimson');
+      renderSimLive();
+    }
+
+    // Gemini API Text Generation — FIERY, DATA-DRIVEN, PLAIN SPOKEN (NO HIGH-END FLUFF)
+    async function callSimGemini(prompt, fallbackFn) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: {
+          parts: [{
+            text: `You are powering a FIERY, intense, realistic Model United Nations (MUN) committee (${sim.committee} on "${sim.agenda}").
+STYLE RULES (STRICT):
+1. NO high-end academic fluff or robotic buzzwords. NEVER use words like "multilateral paradigm", "myriad", "underscore", "holistic", "endeavour", "robust synergy", "pragmatic framework", "tapestry", or "delve".
+2. Speak like a sharp, competitive MUN delegate or real politician in a heated debate: direct, punchy, aggressive-yet-parliamentary, calling out rivals by name and exposing hypocrisy.
+3. ALWAYS back points with concrete REAL-WORLD DATA: real numbers, percentages, dollar/rupee figures, years, specific treaties, laws, court judgments, UN/World Bank/SIPRI/IMF/NCRB reports, or real historical incidents.
+4. Keep responses tight and natural—no markdown bullets or asterisks.`
+          }]
+        }
+      };
+
+      const delays = [1000, 2000, 4000];
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          const resp = await fetch(apiUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+            if (text) return text;
+          }
+          if (resp.status === 400 || resp.status === 401 || resp.status === 403) break;
+        } catch (e) {}
+        if (attempt < 2) {
+          await new Promise(r => setTimeout(r, delays[attempt]));
+        }
+      }
+      return fallbackFn();
+    }
+
+    // -------------------------------------------------------------------------
+    // SIMULATION SETUP UI & CONTROLS
+    // -------------------------------------------------------------------------
+    function openSimulationSetup() {
+      clearSimTimers();
+      if (sim.delegates.length === 0 && state.delegations.length > 0) {
+        // Carry over current committee if already entered, keeping all AI by default
+        sim.committee = state.committeeName || sim.committee;
+        sim.agenda = state.topic || sim.agenda;
+        sim.delegates = state.delegations.map(d => ({
+          id: 'sdel_' + Math.random().toString(36).slice(2, 8),
+          name: d.name,
+          isHuman: false,
+          playerName: '',
+          attendance: 'A',
+          speeches: 0,
+          warnings: 0,
+          notes: ''
+        }));
+      }
+      switchScreen('sim-setup', true);
+    }
+
+    function exitSimulationToSetup() {
+      clearSimTimers();
+      switchScreen('sim-setup', true);
+    }
+
+    function syncSimSetupMeta() {
+      sim.committee = (document.getElementById('simCommitteeInput')?.value || '').trim();
+      sim.agenda = (document.getElementById('simAgendaInput')?.value || '').trim();
+      sim.userName = (document.getElementById('simYourNameInput')?.value || '').trim();
+      sim.gslSecs = parseInt(document.getElementById('simGslTimeSelect')?.value || '90', 10) || 90;
+      sim.aiPace = document.getElementById('simAiPaceSelect')?.value || 'smart';
+      updateSimLaunchButton();
+    }
+
+    function setSimEntryRole(role) {
+      sim.entryRole = role;
+      sim.chairMode = role === 'CHAIR' ? 'HUMAN' : 'AI';
+      renderSimSetup();
+    }
+
+    function addSimDelegateByName(rawName) {
+      const clean = rawName.trim();
+      if (!clean) return false;
+      if (sim.delegates.some(d => d.name.toLowerCase() === clean.toLowerCase())) return false;
+      sim.delegates.push({
+        id: 'sdel_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: clean,
+        isHuman: false,
+        playerName: '',
+        attendance: 'A',
+        speeches: 0,
+        warnings: 0,
+        notes: ''
+      });
+      return true;
+    }
+
+    function addSimSingleDelegate(e) {
+      e.preventDefault();
+      const inp = document.getElementById('simSingleDelInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (addSimDelegateByName(val)) {
+        inp.value = '';
+        renderSimSetup();
+      } else {
+        toast(`${val} is already in the list.`, 'gold');
+      }
+    }
+
+    function addSimBundle(key) {
+      const list = BUNDLES[key] || [];
+      let added = 0;
+      list.forEach(n => { if (addSimDelegateByName(n)) added++; });
+      renderSimSetup();
+      toast(`Added ${added} portfolios from ${key}.`, 'forest');
+    }
+
+    function simAutoAddPastedList() {
+      const ta = document.getElementById('simPasteListInput');
+      const raw = ta ? ta.value : '';
+      const tokens = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      if (tokens.length === 0) { toast('Paste delegate names first.', 'gold'); return; }
+      let added = 0;
+      tokens.forEach(tok => { if (addSimDelegateByName(tok)) added++; });
+      ta.value = '';
+      renderSimSetup();
+      toast(`Added ${added} portfolios.`, 'forest');
+    }
+
+    function toggleSimPortfolioHuman(id) {
+      const del = sim.delegates.find(d => d.id === id);
+      if (!del) return;
+      del.isHuman = !del.isHuman;
+      if (del.isHuman && !del.playerName) {
+        const existingHumans = sim.delegates.filter(d => d.isHuman && d.id !== id).length;
+        del.playerName = (existingHumans === 0 && sim.userName) ? sim.userName : '';
+      }
+      renderSimSetup();
+    }
+
+    function updateSimPlayerName(id, val) {
+      const del = sim.delegates.find(d => d.id === id);
+      if (del) del.playerName = val;
+    }
+
+    function removeSimSetupDelegate(id) {
+      sim.delegates = sim.delegates.filter(d => d.id !== id);
+      renderSimSetup();
+    }
+
+    function simSetAllPortfoliosControl(mode) {
+      const makeHuman = mode === 'HUMAN';
+      sim.delegates.forEach((d, idx) => {
+        d.isHuman = makeHuman;
+        if (makeHuman && !d.playerName && idx === 0 && sim.userName) d.playerName = sim.userName;
+      });
+      renderSimSetup();
+    }
+
+    function simClearAllPortfolios() {
+      sim.delegates = [];
+      renderSimSetup();
+    }
+
+    function updateSimLaunchButton() {
+      const btn = document.getElementById('simLaunchBtn');
+      if (!btn) return;
+      const ready = Boolean(sim.committee && sim.agenda && sim.delegates.length >= 2);
+      btn.disabled = !ready;
+      if (ready) {
+        const hCount = sim.delegates.filter(d => d.isHuman).length;
+        const aCount = sim.delegates.length - hCount;
+        btn.className = 'w-full py-4 px-5 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm transition-all cursor-pointer shadow-lg';
+        btn.innerHTML = `Launch Simulation (${hCount} Human, ${aCount} AI) &rarr;`;
+      } else {
+        btn.className = 'w-full py-4 px-5 rounded-2xl bg-[#EAE3D2] text-[#7D776B] font-extrabold text-sm transition-all cursor-not-allowed';
+        btn.textContent = 'Launch MUN Simulation — Add Committee, Agenda & at least 2 Delegates';
+      }
+    }
+
+    function renderSimSetup() {
+      const cInp = document.getElementById('simCommitteeInput');
+      const aInp = document.getElementById('simAgendaInput');
+      const nInp = document.getElementById('simYourNameInput');
+      if (cInp) cInp.value = sim.committee;
+      if (aInp) aInp.value = sim.agenda;
+      if (nInp) nInp.value = sim.userName;
+
+      const delBtn = document.getElementById('simRoleDelegateBtn');
+      const chBtn = document.getElementById('simRoleChairBtn');
+      const notice = document.getElementById('simChairLockNotice');
+      const isChair = sim.entryRole === 'CHAIR';
+
+      if (delBtn && chBtn) {
+        delBtn.className = !isChair
+          ? 'p-3.5 rounded-2xl border-2 text-left transition-all bg-[#143622] text-white border-[#143622]'
+          : 'p-3.5 rounded-2xl border-2 text-left transition-all bg-white text-[#1A1A18] border-[#DED6C6] hover:bg-[#EAE3D2]';
+        chBtn.className = isChair
+          ? 'p-3.5 rounded-2xl border-2 text-left transition-all bg-[#143622] text-white border-[#143622]'
+          : 'p-3.5 rounded-2xl border-2 text-left transition-all bg-white text-[#1A1A18] border-[#DED6C6] hover:bg-[#EAE3D2]';
+      }
+
+      if (notice) {
+        notice.innerHTML = !isChair
+          ? `<i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i><span><strong>AI Chair Active:</strong> Chair powers are strictly locked for delegates (e.g. Sharvesh, Mithun, Hrithvi).</span>`
+          : `<i data-lucide="gavel" class="w-4 h-4 shrink-0 text-[#B57E18]"></i><span><strong>Human Chair Active:</strong> ${esc(sim.userName || 'You')} will hold full Presiding Officer powers.</span>`;
+      }
+
+      const hCount = sim.delegates.filter(d => d.isHuman).length;
+      const aCount = sim.delegates.length - hCount;
+      const hBadge = document.getElementById('simHumanCountBadge');
+      const aBadge = document.getElementById('simAiCountBadge');
+      if (hBadge) hBadge.textContent = `${hCount} Human`;
+      if (aBadge) aBadge.textContent = `${aCount} AI`;
+
+      const grid = document.getElementById('simSetupPortfolioGrid');
+      if (grid) {
+        if (sim.delegates.length === 0) {
+          grid.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+              <div class="w-11 h-11 rounded-full bg-[#DED6C6]/70 text-[#6B675E] flex items-center justify-center mb-3">
+                <i data-lucide="users" class="w-5 h-5"></i>
+              </div>
+              <div class="text-sm font-extrabold text-[#1A1A18]">No Portfolios Added</div>
+              <div class="text-xs text-[#7D776B] mt-1">Add portfolios on the left, then click any seat here to mark it Human or leave it AI.</div>
+            </div>
+          `;
+        } else {
+          grid.innerHTML = sim.delegates.map(d => `
+            <div class="p-3 rounded-2xl border transition-all ${d.isHuman ? 'bg-[#143622] text-white border-[#D4A843]' : 'bg-white text-[#1A1A18] border-[#DED6C6]'}">
+              <div class="flex items-center justify-between gap-2">
+                <button type="button" onclick="toggleSimPortfolioHuman('${d.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                  <span class="text-xl leading-none">${getFlag(d.name)}</span>
+                  <div class="min-w-0">
+                    <div class="text-sm font-extrabold truncate">${esc(d.name)}</div>
+                    <div class="text-[10px] font-bold ${d.isHuman ? 'text-[#D4A843]' : 'text-[#7D776B]'}">${d.isHuman ? 'HUMAN DELEGATE (Click to switch to AI)' : 'AI DELEGATE (Click to assign Human)'}</div>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="toggleSimPortfolioHuman('${d.id}')" class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${d.isHuman ? 'bg-[#D4A843] text-[#1A1A18]' : 'bg-[#EAE3D2] text-[#57534A]'}">
+                    ${d.isHuman ? 'HUMAN' : 'AI'}
+                  </button>
+                  <button type="button" onclick="removeSimSetupDelegate('${d.id}')" class="px-1.5 text-xs font-bold opacity-60 hover:opacity-100">&times;</button>
+                </div>
+              </div>
+              ${d.isHuman ? `
+                <div class="mt-2.5 pt-2 border-t border-white/15 flex items-center gap-2">
+                  <span class="text-[10px] font-extrabold uppercase tracking-wider text-white/70 shrink-0">Player Name:</span>
+                  <input type="text" value="${esc(d.playerName || '')}" oninput="updateSimPlayerName('${d.id}', this.value)" placeholder="e.g. Sharvesh, Mithun, Hrithvi..." class="flex-1 px-2.5 py-1 rounded-lg bg-[#0D2417] border border-white/20 text-xs font-bold text-white placeholder:text-white/40 focus:outline-none focus:border-[#D4A843]" />
+                </div>
+              ` : ''}
+            </div>
+          `).join('');
+        }
+      }
+
+      updateSimLaunchButton();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // -------------------------------------------------------------------------
+    // SIMULATION LAUNCH & LIVE ENGINE
+    // -------------------------------------------------------------------------
+    function launchSimulation() {
+      syncSimSetupMeta();
+      if (!sim.committee || !sim.agenda || sim.delegates.length < 2) return;
+
+      clearSimTimers();
+      // If user selected Delegate role (or did not explicitly pick Chair), AI automatically becomes Chair
+      sim.chairMode = sim.entryRole === 'CHAIR' ? 'HUMAN' : 'AI';
+      sim.phase = 'ROLL_CALL';
+      sim.debateMode = 'GSL';
+      sim.debateTopic = "General Speakers' List";
+      sim.speakerSecs = sim.gslSecs;
+      sim.remSecs = sim.gslSecs;
+      sim.queue = [];
+      sim.currentSpeaker = null;
+      sim.currentSpeechText = '';
+      sim.currentSpeechDisplayed = '';
+      sim.speechDelivered = false;
+      sim.speechesSinceMotionPrompt = 0;
+      sim.speechesSinceChairQ = 1;
+      sim.chairInterventionAlert = false;
+      sim.pendingMotions = [];
+      sim.activeVoteMotionIdx = 0;
+      sim.currentVotes = {};
+      sim.activePointQueue = [];
+      sim.activePointIdx = 0;
+      sim.humanFollowUpCount = 0;
+      sim.midSpeechPopp = null;
+      sim.chits = [];
+      sim.chitPanelOpen = false;
+      sim.unmodChat = [];
+      sim.transcript = [];
+
+      // Mark AI delegates present automatically during Roll Call; Humans wait for their click
+      sim.delegates.forEach(d => {
+        d.speeches = 0;
+        d.warnings = 0;
+        d.notes = d.notes || '';
+        d.attendance = d.isHuman ? 'A' : (Math.random() > 0.35 ? 'PV' : 'P');
+      });
+
+      // Set default personal screen perspective (Chair if Human Chair, else first Human Delegate, else Observer)
+      const humans = getSimHumans();
+      if (sim.chairMode === 'HUMAN') {
+        sim.activeViewSeat = 'CHAIR';
+      } else if (humans.length > 0) {
+        sim.activeViewSeat = humans[0].name;
+      } else {
+        sim.activeViewSeat = 'ALL_AI_SPECTATOR';
+      }
+
+      switchScreen('sim-live', true);
+      simChairSay(`Order in the house! Welcome to ${sim.committee} on "${sim.agenda}". Bring hard data, keep it sharp, and respect parliamentary decorum. Let us start Roll Call.`);
+
+      // If 0 human delegates (All-AI simulation), automatically finish roll call into Motion to Set Agenda
+      if (humans.length === 0) {
+        setTimeout(() => simStartAgendaMotionPhase(), 1200);
+      }
+    }
+
+    function simSwitchPerspective(seatKey) {
+      sim.activeViewSeat = seatKey;
+      // Clear unread badge for chits addressed to this seat
+      sim.chits.forEach(c => {
+        if (c.to === seatKey) c.unreadBy = null;
+      });
+      renderSimLive();
+      if (sim.chitPanelOpen) renderSimChitPanel();
+    }
+
+    function simUpdateDelegateNotes(portfolioName, text) {
+      const del = getSimDelegate(portfolioName);
+      if (del) del.notes = text;
+    }
+
+    function toggleSimChitPanel() {
+      sim.chitPanelOpen = !sim.chitPanelOpen;
+      const panel = document.getElementById('simChitPanel');
+      if (panel) panel.classList.toggle('hidden', !sim.chitPanelOpen);
+      if (sim.chitPanelOpen) {
+        sim.chits.forEach(c => {
+          if (c.to === sim.activeViewSeat) c.unreadBy = null;
+        });
+        renderSimChitPanel();
+        renderSimLive();
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    async function simSendChit(e) {
+      e.preventDefault();
+      const fromSeat = sim.activeViewSeat === 'CHAIR' || sim.activeViewSeat === 'ALL_AI_SPECTATOR'
+        ? (getSimHumans()[0]?.name || 'Chair')
+        : sim.activeViewSeat;
+
+      const fromDel = getSimDelegate(fromSeat);
+      if (fromDel && (fromDel.warnings || 0) >= 3) {
+        toast(`${fromSeat} has 3 warnings and is restricted from passing chits.`, 'crimson');
+        return;
+      }
+
+      const toVal = document.getElementById('simChitToSelect')?.value || 'Executive Board (Chair)';
+      const cat = document.getElementById('simChitCatSelect')?.value || (toVal.includes('Chair') ? 'RAISED' : 'PASSED');
+      const inp = document.getElementById('simChitBodyInput');
+      const body = (inp?.value || '').trim();
+      if (!body) { toast('Write your chit content first.', 'gold'); return; }
+      inp.value = '';
+
+      // If Human is Chair, chits from human seats go into pending/valid moderation; if AI is Chair, AI Chair screens every chit!
+      const newChit = {
+        id: 'schit_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        time: nowClock(),
+        from: fromSeat,
+        to: cat === 'RAISED' ? 'Executive Board (Chair)' : toVal,
+        category: cat,
+        content: body,
+        status: sim.chairMode === 'HUMAN' ? 'pending' : 'valid',
+        chairNote: '',
+        reply: '',
+        unreadBy: toVal
+      };
+
+      if (sim.chairMode === 'AI') {
+        simSetBusy(true);
+        const disc = await evaluateChairDiscretion(fromSeat, body, 'Chit');
+        if (disc.blocked) {
+          simSetBusy(false);
+          newChit.status = 'invalid';
+          newChit.chairNote = `Blocked by Chair Discretion: ${disc.reason}`;
+          newChit.unreadBy = null;
+          sim.chits.unshift(newChit);
+          applyChairIntervention(fromSeat, `Your chit was intercepted and ruled INVALID — ${disc.reason}`, disc.severity === 'severe');
+          renderSimChitPanel();
+          return;
+        }
+
+        // Check if chit has substance/relevance or is casual filler
+        const qualityVerdict = await callSimGemini(
+          `As a strict MUN Chair reviewing a ${cat} chit from ${fromSeat} to ${newChit.to} on "${sim.agenda}": "${body}".
+Is this a VALID substantive/lobbying/POI chit or an INVALID casual/off-topic/empty chit?
+Reply ONLY with:
+VALID: <short 5-8 word note>
+or
+INVALID: <short 5-10 word reason>`,
+          () => body.length < 12 ? 'INVALID: Too brief, lacks policy substance or data.' : 'VALID: Substantive chit approved by Dais.'
+        );
+
+        if (/^INVALID\s*:/i.test(qualityVerdict)) {
+          newChit.status = 'invalid';
+          newChit.chairNote = qualityVerdict.replace(/^INVALID\s*:/i, '').trim();
+          newChit.unreadBy = null;
+          sim.chits.unshift(newChit);
+          simSetBusy(false);
+          simAddTranscript('AI Chair', `Marked chit from ${fromSeat} to ${newChit.to} as INVALID (${newChit.chairNote}).`, 'CHIT');
+          toast(`Chit marked INVALID by Chair: ${newChit.chairNote}`, 'crimson');
+          renderSimChitPanel();
+          renderSimLive();
+          return;
+        }
+
+        newChit.status = 'valid';
+        newChit.chairNote = qualityVerdict.replace(/^VALID\s*:/i, '').trim() || 'Marked Valid by Chair.';
+        sim.chits.unshift(newChit);
+        simAddTranscript(fromSeat, `[${cat} Chit -> ${newChit.to}] ${body}`, 'CHIT');
+
+        // If sent to Chair or an AI delegate, generate a sharp data-driven reply!
+        const targetDel = getSimDelegate(newChit.to);
+        if (newChit.to === 'Executive Board (Chair)') {
+          const ebReply = await callSimGemini(
+            `As the strict MUN Chair of ${sim.committee}, reply in 1-2 crisp sentences to this Raised Chit from ${fromSeat}: "${body}".`,
+            () => `Chit noted, ${fromSeat}. Cite your exact source and data when recognized on the floor.`
+          );
+          newChit.reply = `Chair: ${ebReply}`;
+          newChit.unreadBy = fromSeat;
+        } else if (targetDel && !targetDel.isHuman) {
+          const aiReply = await callSimGemini(
+            `You are ${targetDel.name} in ${sim.committee} ("${sim.agenda}"). ${fromSeat} passed you this chit: "${body}". Write a fiery, tactical 1-2 sentence reply chit in plain English using real facts or alliance terms.`,
+            () => `${fromSeat}, don't preach without numbers—if you back our clause with hard funding commitments, we can form a bloc. Otherwise expect a tough POI next.`
+          );
+          newChit.reply = `${targetDel.name}: ${aiReply}`;
+          newChit.unreadBy = fromSeat;
+          simAddTranscript(targetDel.name, `[Reply Chit -> ${fromSeat}] ${aiReply}`, 'CHIT');
+        }
+        simSetBusy(false);
+        toast(`Chit approved (VALID) & delivered to ${newChit.to}!`, 'forest');
+      } else {
+        sim.chits.unshift(newChit);
+        simAddTranscript(fromSeat, `[${cat} Chit -> ${newChit.to}] ${body} (Awaiting Chair Marking)`, 'CHIT');
+        toast('Chit sent to Chair Desk for Valid/Invalid review.', 'gold');
+      }
+
+      renderSimChitPanel();
+      renderSimLive();
+    }
+
+    function simChairMarkChit(chitId, status) {
+      if (sim.chairMode !== 'HUMAN') return;
+      const c = sim.chits.find(x => x.id === chitId);
+      if (!c) return;
+      c.status = status;
+      c.chairNote = status === 'valid' ? 'Marked Valid by Chair.' : 'Marked Invalid by Chair.';
+      simAddTranscript(`Chair`, `Marked ${c.from}'s chit to ${c.to} as ${status.toUpperCase()}.`, 'CHIT');
+      renderSimChitPanel();
+      renderSimLive();
+    }
+
+    function renderSimChitPanel() {
+      const titleEl = document.getElementById('simChitPanelTitle');
+      const subEl = document.getElementById('simChitPanelSub');
+      const toSel = document.getElementById('simChitToSelect');
+      const form = document.getElementById('simChitComposeForm');
+      const box = document.getElementById('simChitListsContainer');
+      if (!box) return;
+
+      const isChairView = sim.activeViewSeat === 'CHAIR';
+      const seat = sim.activeViewSeat;
+
+      if (titleEl) {
+        titleEl.textContent = isChairView
+          ? 'Chair Chit Moderation Desk (All Room Chits)'
+          : `Private Chit Pad — ${seat}`;
+      }
+      if (subEl) {
+        subEl.textContent = isChairView
+          ? 'Review every Raised & Passed chit and mark them Valid or Invalid.'
+          : `Showing only chits sent by or addressed to ${seat}. Every chit is screened by the Chair.`;
+      }
+      if (form) {
+        form.classList.toggle('hidden', isChairView || seat === 'ALL_AI_SPECTATOR');
+      }
+      if (toSel && !isChairView) {
+        const others = sim.delegates.filter(d => d.name !== seat);
+        toSel.innerHTML = `<option value="Executive Board (Chair)">Executive Board (Chair)</option>` +
+          others.map(d => `<option value="${esc(d.name)}">${esc(d.name)} (${d.isHuman ? 'Human' : 'AI'})</option>`).join('');
+      }
+
+      // Filter chits so delegates ONLY see their own chits (varying screens!), while Chair sees all
+      const visible = isChairView
+        ? sim.chits
+        : sim.chits.filter(c => c.from === seat || (c.to === seat && c.status === 'valid'));
+
+      const validList = visible.filter(c => c.status === 'valid' || c.status === 'pending');
+      const invalidList = visible.filter(c => c.status === 'invalid');
+
+      box.innerHTML = `
+        <div class="p-3 rounded-2xl bg-[#143622]/5 border border-[#143622]/20 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold text-[#143622] uppercase">
+            <span>Valid / Active Chits</span>
+            <span class="font-mono">${validList.length}</span>
+          </div>
+          ${validList.length === 0 ? `<div class="text-[11px] text-[#7D776B] text-center py-4">No valid chits yet.</div>` : validList.map(c => `
+            <div class="p-2.5 rounded-xl bg-white border border-[#DED6C6] text-xs space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-extrabold text-[#143622]">${esc(c.from)} &rarr; ${esc(c.to)}</span>
+                <span class="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold uppercase ${c.status === 'pending' ? 'bg-[#D4A843]/25 text-[#8C6411]' : 'bg-[#143622]/10 text-[#143622]'}">${c.category} &bull; ${c.status}</span>
+              </div>
+              <p class="text-[#1A1A18]">${esc(c.content)}</p>
+              ${c.chairNote ? `<div class="text-[10px] font-bold text-[#6B675E]">Dais: ${esc(c.chairNote)}</div>` : ''}
+              ${c.reply ? `<div class="p-2 rounded-lg bg-[#FAF8F3] border border-[#DED6C6] text-[11px] font-semibold text-[#143622]">${esc(c.reply)}</div>` : ''}
+              ${isChairView ? `
+                <div class="flex gap-1.5 pt-1">
+                  <button type="button" onclick="simChairMarkChit('${c.id}', 'valid')" class="px-2 py-0.5 rounded-lg bg-[#143622] text-white text-[10px] font-bold">Valid</button>
+                  <button type="button" onclick="simChairMarkChit('${c.id}', 'invalid')" class="px-2 py-0.5 rounded-lg bg-[#B91C1C] text-white text-[10px] font-bold">Invalid</button>
+                </div>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="p-3 rounded-2xl bg-[#B91C1C]/5 border border-[#B91C1C]/20 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-extrabold text-[#B91C1C] uppercase">
+            <span>Invalid / Blocked Chits</span>
+            <span class="font-mono">${invalidList.length}</span>
+          </div>
+          ${invalidList.length === 0 ? `<div class="text-[11px] text-[#7D776B] text-center py-4">No invalid chits.</div>` : invalidList.map(c => `
+            <div class="p-2.5 rounded-xl bg-white border border-[#B91C1C]/30 text-xs space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-extrabold text-[#B91C1C]">${esc(c.from)} &rarr; ${esc(c.to)}</span>
+                <span class="px-1.5 py-0.5 rounded-md bg-[#B91C1C] text-white text-[9px] font-extrabold uppercase">INVALID</span>
+              </div>
+              <p class="text-[#57534A] line-through">${esc(c.content)}</p>
+              ${c.chairNote ? `<div class="text-[10px] font-extrabold text-[#B91C1C]">${esc(c.chairNote)}</div>` : ''}
+              ${isChairView ? `
+                <button type="button" onclick="simChairMarkChit('${c.id}', 'valid')" class="px-2 py-0.5 rounded-lg bg-[#143622]/10 text-[#143622] text-[10px] font-bold">Mark Valid</button>
+              ` : ''}
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function getSimDelegate(name) {
+      return sim.delegates.find(d => d.name === name) || null;
+    }
+
+    function getSimHumans() {
+      return sim.delegates.filter(d => d.isHuman);
+    }
+
+    function getSimPresent() {
+      return sim.delegates.filter(d => d.attendance === 'P' || d.attendance === 'PV');
+    }
+
+    function getSimMajorities() {
+      const present = getSimPresent().length;
+      const simple = present > 0 ? Math.floor(present / 2) + 1 : 0;
+      const special = present > 0 ? Math.ceil((present * 2) / 3) : 0;
+      return { present, simple, special };
+    }
+
+    function getActiveHumanSeat() {
+      if (sim.activeViewSeat && sim.activeViewSeat !== 'CHAIR' && sim.activeViewSeat !== 'ALL_AI_SPECTATOR') {
+        return getSimDelegate(sim.activeViewSeat);
+      }
+      return null;
+    }
+
+    function pickRandomSubset(arr, minCount, maxCount) {
+      const copy = [...arr].sort(() => Math.random() - 0.5);
+      const count = Math.min(copy.length, Math.max(minCount, Math.floor(Math.random() * (maxCount - minCount + 1)) + minCount));
+      return copy.slice(0, count);
+    }
+
+    function buildFallbackAiSpeech(speakerName, topic) {
+      const rivals = sim.delegates.filter(d => d.name !== speakerName).map(d => d.name);
+      const rival = rivals[Math.floor(Math.random() * Math.max(1, rivals.length))] || 'the opposition bloc';
+      const templates = [
+        `${speakerName} refuses to sit quietly while ${rival} hides behind empty promises on ${topic}. Look at the hard numbers: over the past 5 years, enforcement gaps have risen by 28% while compliance funding dropped below 40% of pledged targets. Every delegation here knows that voluntary guidelines failed in 2019 and failed again in 2023. ${speakerName} demands binding quarterly audits, a 15% penalty mechanism for non-compliance, and transparent public reporting starting this year. If ${rival} actually cares about results instead of speeches, put your numbers on the table right now.`,
+        `Let us cut straight to the facts on ${topic}. According to recent international monitoring data, nearly 62% of affected regions still lack basic legal safeguards, and bilateral disputes stalled 4 major proposals in the last 3 years alone. ${speakerName} has already committed domestic oversight reforms and real budget allocations—not vague slogans. While ${rival} points fingers across the floor, they have not answered why their own compliance metrics slipped by 19% since 2022. ${speakerName} calls on this committee to adopt concrete verification benchmarks and clear accountability clauses today.`,
+        `${speakerName} takes the floor with one simple question for ${rival}: where is your data? In 2024 alone, independent audits flagged a 34% surge in violations tied directly to weak oversight on ${topic}. We cannot solve a billion-dollar enforcement crisis with soft wording. ${speakerName} proposes a 3-tier compliance framework backed by real-time data sharing, mandatory 90-day reviews, and independent judicial checks so no country can bend the rules when it suits them. Stop stalling and start negotiating real clauses.`
+      ];
+      return templates[Math.floor(Math.random() * templates.length)];
+    }
+
+    function buildFallbackAiPoint(askerName, speakerName, pType) {
+      if (pType === 'POPP') {
+        return `Point of Personal Privilege, Chair—could the delegate of ${speakerName} please keep their delivery clear and concise so the whole floor can follow their cited figures?`;
+      }
+      if (pType === 'POO') {
+        return `Point of Order, Chair: ${speakerName} wandered off the specific mandate of "${sim.debateTopic}" and failed to substantiate their claim with an official source.`;
+      }
+      if (pType === 'POC') {
+        return `Delegate of ${speakerName}, can you clarify exactly how your delegation plans to fund and enforce that mechanism without violating sovereign jurisdiction?`;
+      }
+      return `Delegate of ${speakerName}, you just blamed others on ${sim.debateTopic}, yet independent 2024 data shows your own bloc missed its previous compliance benchmark by over 20%. How do you justify that contradiction?`;
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 1: ROLL CALL
+    // -------------------------------------------------------------------------
+    function simSetHumanAttendance(id, status) {
+      const del = sim.delegates.find(d => d.id === id);
+      if (!del) return;
+      del.attendance = status;
+      simAddTranscript(del.name, `Marked ${status === 'PV' ? 'Present & Voting' : 'Present'} (${del.playerName || 'Human'}).`, 'INFO');
+      renderSimLive();
+
+      const remainingHumans = getSimHumans().filter(h => h.attendance === 'A');
+      if (remainingHumans.length === 0) {
+        setTimeout(() => simFinishRollCall(), 500);
+      }
+    }
+
+    function simFinishRollCall() {
+      // Ensure any unmarked human defaults to Present if Chair clicks proceed
+      sim.delegates.forEach(d => {
+        if (d.attendance === 'A' && !d.isHuman) d.attendance = 'P';
+      });
+      if (getSimPresent().length === 0) {
+        toast('Mark at least 1 delegate Present first.', 'gold');
+        return;
+      }
+      simStartAgendaMotionPhase();
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 2: MOTION TO SET THE AGENDA (IN-ORDER RECOGNITION & AI VOTING)
+    // -------------------------------------------------------------------------
+    function simStartAgendaMotionPhase() {
+      clearSimTimers();
+      sim.phase = 'AGENDA_MOTION';
+      sim.pendingMotions = [];
+      sim.activeVoteMotionIdx = 0;
+      sim.currentVotes = {};
+      sim.voteResolved = false;
+
+      // AI delegates raise hands in order to move to set the agenda
+      const aiPresent = getSimPresent().filter(d => !d.isHuman);
+      const aiProposers = pickRandomSubset(aiPresent, Math.min(1, aiPresent.length), Math.min(2, aiPresent.length));
+      aiProposers.forEach((del, idx) => {
+        sim.pendingMotions.push({
+          id: 'amot_' + Date.now() + '_' + idx,
+          proposer: del.name,
+          type: 'Motion to Set the Agenda',
+          topic: sim.agenda,
+          totalMins: 0,
+          spkSecs: sim.gslSecs,
+          isAgendaMotion: true
+        });
+        simAddTranscript(del.name, `Raised hand: Motion to Set the Agenda to "${sim.agenda}".`, 'MOTION');
+      });
+
+      simChairSay(`Roll Call complete (${getSimPresent().length} present). The floor is now open for a Motion to Set the Agenda. Raise your hand to propose or proceed to voting in order.`);
+      renderSimLive();
+
+      // If all AI (0 humans), automatically move to voting
+      if (getSimHumans().length === 0 && sim.chairMode === 'AI') {
+        setTimeout(() => simProceedToAgendaVote(), 1200);
+      }
+    }
+
+    function simSubmitHumanAgendaMotion(portfolioName) {
+      const del = getSimDelegate(portfolioName);
+      if (!del) return;
+      if (sim.pendingMotions.some(m => m.proposer === portfolioName && m.isAgendaMotion)) {
+        toast(`${portfolioName} already raised a Motion to Set the Agenda.`, 'gold');
+        return;
+      }
+      sim.pendingMotions.push({
+        id: 'amot_h_' + Date.now(),
+        proposer: portfolioName,
+        type: 'Motion to Set the Agenda',
+        topic: sim.agenda,
+        totalMins: 0,
+        spkSecs: sim.gslSecs,
+        isAgendaMotion: true
+      });
+      simAddTranscript(portfolioName, `Raised hand: Motion to Set the Agenda to "${sim.agenda}".`, 'MOTION');
+      toast(`${portfolioName} added to the agenda motion order (#${sim.pendingMotions.length}).`, 'forest');
+      renderSimLive();
+    }
+
+    function simProceedToAgendaVote() {
+      if (sim.pendingMotions.length === 0) {
+        const first = getSimPresent()[0];
+        if (!first) return;
+        sim.pendingMotions.push({
+          id: 'amot_auto_' + Date.now(),
+          proposer: first.name,
+          type: 'Motion to Set the Agenda',
+          topic: sim.agenda,
+          totalMins: 0,
+          spkSecs: sim.gslSecs,
+          isAgendaMotion: true
+        });
+      }
+      simStartMotionVote(0);
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 3: IN-ORDER MOTION VOTING (AI VOTES + HUMAN VOTES -> PASS OR FAIL)
+    // -------------------------------------------------------------------------
+    function simStartMotionVote(idx) {
+      clearSimTimers();
+      if (idx >= sim.pendingMotions.length) {
+        // All motions failed!
+        if (sim.phase === 'AGENDA_VOTE' || sim.pendingMotions[0]?.isAgendaMotion) {
+          simChairSay(`All Agenda Motions failed. By Chair Discretion, the agenda "${sim.agenda}" is formally set so debate can begin. Opening the General Speakers' List.`);
+          simOpenGslEnrollment();
+        } else {
+          simChairSay(`All motions on the floor failed. Returning directly to the General Speakers' List.`);
+          sim.debateMode = 'GSL';
+          sim.debateTopic = "General Speakers' List";
+          sim.speakerSecs = sim.gslSecs;
+          simOpenGslEnrollment();
+        }
+        return;
+      }
+
+      sim.activeVoteMotionIdx = idx;
+      const mot = sim.pendingMotions[idx];
+      sim.phase = mot.isAgendaMotion ? 'AGENDA_VOTE' : 'MOTION_VOTE';
+      sim.currentVotes = {};
+      sim.voteResolved = false;
+      sim.votePassed = false;
+
+      // AI delegates cast realistic votes (so individual motions can realistically pass OR fail!)
+      const present = getSimPresent();
+      const passBias = mot.isAgendaMotion ? 0.62 : (0.35 + Math.random() * 0.45);
+      present.forEach(d => {
+        if (!d.isHuman) {
+          if (d.name === mot.proposer) {
+            sim.currentVotes[d.name] = 'FOR';
+          } else {
+            const r = Math.random();
+            if (r < passBias) sim.currentVotes[d.name] = 'FOR';
+            else if (r < passBias + 0.30 || d.attendance === 'PV') sim.currentVotes[d.name] = 'AGAINST';
+            else sim.currentVotes[d.name] = 'ABSTAIN';
+          }
+        }
+      });
+
+      simChairSay(`Voting in order (#${idx + 1} of ${sim.pendingMotions.length}): ${mot.type} by ${mot.proposer} — "${mot.topic}". Cast your votes!`);
+      renderSimLive();
+
+      // If no human delegates present to vote, auto-resolve
+      const humansPresent = present.filter(d => d.isHuman);
+      if (humansPresent.length === 0) {
+        setTimeout(() => simResolveActiveVote(), 1100);
+      }
+    }
+
+    function simCastHumanVote(portfolioName, choice) {
+      if (sim.voteResolved) return;
+      sim.currentVotes[portfolioName] = choice;
+      simAddTranscript(portfolioName, `Voted ${choice}.`, 'VOTE');
+      renderSimLive();
+
+      const humansPresent = getSimPresent().filter(d => d.isHuman);
+      const allHumansVoted = humansPresent.every(h => Boolean(sim.currentVotes[h.name]));
+      if (allHumansVoted && sim.chairMode === 'AI') {
+        setTimeout(() => simResolveActiveVote(), 450);
+      }
+    }
+
+    function simResolveActiveVote() {
+      if (sim.voteResolved) return;
+      const mot = sim.pendingMotions[sim.activeVoteMotionIdx];
+      if (!mot) return;
+
+      // Default any unvoted human to Abstain if forced
+      getSimPresent().forEach(d => {
+        if (!sim.currentVotes[d.name]) sim.currentVotes[d.name] = d.attendance === 'PV' ? 'AGAINST' : 'ABSTAIN';
+      });
+
+      const votes = Object.values(sim.currentVotes);
+      const yesCount = votes.filter(v => v === 'FOR').length;
+      const noCount = votes.filter(v => v === 'AGAINST').length;
+      const absCount = votes.filter(v => v === 'ABSTAIN').length;
+      const { simple } = getSimMajorities();
+
+      sim.voteResolved = true;
+      sim.votePassed = yesCount >= simple;
+
+      const verdict = sim.votePassed ? 'PASSES' : 'FAILS';
+      simAddTranscript('Vote Tally', `${mot.type} by ${mot.proposer}: ${yesCount} For, ${noCount} Against, ${absCount} Abstain -> ${verdict}`, 'VOTE');
+      simChairSay(`With ${yesCount} in favour, ${noCount} against, and ${absCount} abstentions (Simple Majority: ${simple}), the motion by ${mot.proposer} ${verdict}!`);
+      renderSimLive();
+
+      if (sim.chairMode === 'AI' && getSimHumans().length === 0) {
+        setTimeout(() => simNextAfterVote(), 1300);
+      }
+    }
+
+    function simNextAfterVote() {
+      const mot = sim.pendingMotions[sim.activeVoteMotionIdx];
+      if (!mot) return;
+
+      if (!sim.votePassed) {
+        // Move to next motion in order!
+        simStartMotionVote(sim.activeVoteMotionIdx + 1);
+        return;
+      }
+
+      // Motion Passed!
+      if (mot.isAgendaMotion) {
+        sim.debateMode = 'GSL';
+        sim.debateTopic = "General Speakers' List";
+        sim.speakerSecs = sim.gslSecs;
+        simOpenGslEnrollment();
+      } else if (mot.type === 'Unmoderated Caucus') {
+        simStartUnmodCaucus(mot.topic, mot.totalMins || 5);
+      } else {
+        // Moderated Caucus passed
+        sim.debateMode = 'MOD';
+        sim.debateTopic = mot.topic;
+        sim.speakerSecs = mot.spkSecs || 60;
+        const maxSpeakers = Math.max(2, Math.floor(((mot.totalMins || 5) * 60) / sim.speakerSecs));
+        const present = getSimPresent().map(d => d.name);
+        const others = present.filter(n => n !== mot.proposer);
+        const picked = [mot.proposer, ...pickRandomSubset(others, Math.min(2, others.length), Math.min(maxSpeakers - 1, others.length))];
+        // Ensure human delegates who want to speak can be included cleanly
+        sim.queue = [...new Set(picked)];
+        sim.speechesSinceMotionPrompt = 0;
+        simChairSay(`Entering Moderated Caucus on "${mot.topic}" (${mot.totalMins} min total, ${sim.speakerSecs}s per speaker). Recognizing ${sim.queue[0]} first.`);
+        simStartNextSpeaker();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 4: GSL ENROLLMENT
+    // -------------------------------------------------------------------------
+    function simOpenGslEnrollment() {
+      clearSimTimers();
+      sim.phase = 'GSL_ENROLL';
+      sim.debateMode = 'GSL';
+      sim.debateTopic = "General Speakers' List";
+      sim.speakerSecs = sim.gslSecs;
+
+      // Auto-add several AI delegates to the GSL queue if queue is empty
+      if (sim.queue.length === 0) {
+        const aiPresent = getSimPresent().filter(d => !d.isHuman).map(d => d.name);
+        sim.queue = pickRandomSubset(aiPresent, Math.min(3, aiPresent.length), Math.min(5, aiPresent.length));
+      }
+
+      simChairSay(`The General Speakers' List is open (${sim.gslSecs}s per speaker). Delegates wishing to be added, raise your placards now.`);
+      renderSimLive();
+
+      if (getSimHumans().length === 0 && sim.chairMode === 'AI') {
+        setTimeout(() => simBeginSpeakersList(), 1000);
+      }
+    }
+
+    function simToggleHumanGslEnroll(portfolioName) {
+      const idx = sim.queue.indexOf(portfolioName);
+      if (idx >= 0) {
+        sim.queue.splice(idx, 1);
+        toast(`Removed ${portfolioName} from GSL.`, 'gold');
+      } else {
+        sim.queue.unshift(portfolioName);
+        simAddTranscript(portfolioName, `Added to General Speakers' List.`, 'INFO');
+        toast(`Added ${portfolioName} to GSL (#1).`, 'forest');
+      }
+      renderSimLive();
+    }
+
+    function simBeginSpeakersList() {
+      if (sim.queue.length === 0) {
+        const allP = getSimPresent().map(d => d.name);
+        sim.queue = allP.slice(0, Math.min(5, allP.length));
+      }
+      if (sim.queue.length === 0) {
+        toast('No present delegates in queue.', 'gold');
+        return;
+      }
+      simStartNextSpeaker();
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 5: SPEAKING (AI TIMED SPEECHES + HUMAN TYPED SPEECHES + POPP)
+    // -------------------------------------------------------------------------
+    function simStartNextSpeaker() {
+      clearSimTimers();
+      if (sim.queue.length === 0) {
+        if (sim.debateMode === 'MOD') {
+          simChairSay(`Moderated Caucus on "${sim.debateTopic}" has concluded. Opening floor for new Motions.`);
+          simOpenMotionsFloor();
+        } else {
+          simChairSay(`General Speakers' List exhausted. Opening floor for Motions or new GSL enrollments.`);
+          simOpenMotionsFloor();
+        }
+        return;
+      }
+
+      const nextName = sim.queue.shift();
+      const del = getSimDelegate(nextName);
+      sim.phase = 'SPEAKING';
+      sim.currentSpeaker = nextName;
+      sim.remSecs = sim.speakerSecs;
+      sim.currentSpeechText = '';
+      sim.currentSpeechDisplayed = '';
+      sim.speechDelivered = false;
+      sim.midSpeechPopp = null;
+
+      // Auto-focus the speaking human's screen if user is in delegate mode and there's a human speaking
+      if (del && del.isHuman && sim.chairMode === 'AI') {
+        sim.activeViewSeat = del.name;
+      }
+
+      simChairSay(`The Chair recognizes the Delegate of ${nextName} (${del?.isHuman ? (del.playerName || 'Human') : 'AI'}) for ${sim.speakerSecs} seconds on ${sim.debateTopic}.`);
+      renderSimLive();
+
+      if (del && !del.isHuman) {
+        simDeliverAiSpeech(nextName);
+      } else {
+        // Start live countdown timer for Human Speaker
+        simTimerInterval = setInterval(() => {
+          if (sim.remSecs > 0) {
+            sim.remSecs--;
+            const tEl = document.getElementById('simLiveSpeakerTimer');
+            if (tEl) tEl.textContent = fmtSecs(sim.remSecs);
+          } else {
+            clearSimTimers();
+            toast(`Time elapsed for ${nextName}! Deliver your speech now.`, 'gold');
+          }
+        }, 1000);
+      }
+    }
+
+    async function simDeliverAiSpeech(speakerName) {
+      simSetBusy(true);
+      const otherNames = sim.delegates.filter(d => d.name !== speakerName).slice(0, 5).map(d => d.name).join(', ');
+      const prompt = `You are the Delegate of ${speakerName} in ${sim.committee}.
+Agenda: "${sim.agenda}"
+Current Debate Topic: "${sim.debateTopic}" (${sim.debateMode === 'GSL' ? 'General Speakers List' : 'Moderated Caucus'})
+Other delegates in the room: ${otherNames}.
+Write a fiery, competitive, 90-130 word MUN speech in plain, direct English.
+- Call out at least one other country/portfolio in the room directly.
+- Cite concrete real-world statistics, years, dollar/rupee amounts, treaties, or real incidents.
+- Do NOT use robotic academic buzzwords or bullet points. End with a sharp demand.`;
+
+      const speech = await callSimGemini(prompt, () => buildFallbackAiSpeech(speakerName, sim.debateTopic));
+      simSetBusy(false);
+
+      // Guard in case user exited or forced next while AI was generating
+      if (sim.phase !== 'SPEAKING' || sim.currentSpeaker !== speakerName) return;
+
+      sim.currentSpeechText = speech;
+      sim.currentSpeechDisplayed = '';
+      const words = speech.split(/\s+/);
+      let wordIdx = 0;
+
+      // Pace word reveal across allotted time (or smart reading pace ~220ms/word)
+      const msPerWord = sim.aiPace === 'realtime'
+        ? Math.max(180, Math.floor((sim.speakerSecs * 1000) / Math.max(1, words.length)))
+        : 110;
+
+      simTimerInterval = setInterval(() => {
+        if (sim.midSpeechPopp) return; // pause timer during Point of Personal Privilege
+        if (sim.remSecs > 0) {
+          sim.remSecs--;
+          const tEl = document.getElementById('simLiveSpeakerTimer');
+          if (tEl) tEl.textContent = fmtSecs(sim.remSecs);
+        }
+      }, 1000);
+
+      simTypeInterval = setInterval(() => {
+        if (sim.midSpeechPopp) return;
+        if (wordIdx < words.length) {
+          sim.currentSpeechDisplayed += (wordIdx === 0 ? '' : ' ') + words[wordIdx];
+          wordIdx++;
+          const box = document.getElementById('simAiSpeechBox');
+          if (box) box.textContent = sim.currentSpeechDisplayed;
+        } else {
+          clearSimTimers();
+          sim.speechDelivered = true;
+          const del = getSimDelegate(speakerName);
+          if (del) del.speeches = (del.speeches || 0) + 1;
+          simAddTranscript(speakerName, speech, 'SPEECH');
+          renderSimLive();
+          setTimeout(() => simOpenPointsAfterSpeech(speakerName), 700);
+        }
+      }, msPerWord);
+    }
+
+    function simSkipAiSpeechTyping() {
+      if (sim.phase !== 'SPEAKING' || !sim.currentSpeechText) return;
+      clearSimTimers();
+      sim.currentSpeechDisplayed = sim.currentSpeechText;
+      sim.speechDelivered = true;
+      const del = getSimDelegate(sim.currentSpeaker);
+      if (del) del.speeches = (del.speeches || 0) + 1;
+      simAddTranscript(sim.currentSpeaker, sim.currentSpeechText, 'SPEECH');
+      renderSimLive();
+      setTimeout(() => simOpenPointsAfterSpeech(sim.currentSpeaker), 450);
+    }
+
+    async function simSubmitHumanSpeech(e) {
+      e.preventDefault();
+      const speakerName = sim.currentSpeaker;
+      const ta = document.getElementById('simHumanSpeechInput');
+      const text = (ta?.value || '').trim();
+      if (!text) { toast('Type your speech before delivering.', 'gold'); return; }
+
+      clearSimTimers();
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(speakerName, text, 'Speech');
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        applyChairIntervention(speakerName, disc.reason, disc.severity === 'severe');
+        sim.speechDelivered = true;
+        sim.speechesSinceMotionPrompt++;
+        setTimeout(() => simFinishPointsAndProceed(), 1600);
+        return;
+      }
+
+      sim.currentSpeechText = text;
+      sim.currentSpeechDisplayed = text;
+      sim.speechDelivered = true;
+      const del = getSimDelegate(speakerName);
+      if (del) del.speeches = (del.speeches || 0) + 1;
+      simAddTranscript(speakerName, text, 'SPEECH');
+
+      if (sim.debateMode === 'GSL') {
+        simChairSay(`Thank you, Delegate of ${speakerName}. You have ${sim.remSecs}s remaining. How do you yield your time?`);
+        renderSimLive();
+      } else {
+        simOpenPointsAfterSpeech(speakerName);
+      }
+    }
+
+    function simCompleteHumanSpeechYield(yieldType) {
+      simAddTranscript(sim.currentSpeaker, `Yielded remaining time to ${yieldType}.`, 'INFO');
+      if (yieldType === 'Chair') {
+        simOpenPointsAfterSpeech(sim.currentSpeaker, false);
+      } else {
+        simOpenPointsAfterSpeech(sim.currentSpeaker, true);
+      }
+    }
+
+    function simHumanInterruptPopp(portfolioName) {
+      if (sim.phase !== 'SPEAKING') return;
+      const del = getSimDelegate(portfolioName);
+      if (del && (del.warnings || 0) >= 3) {
+        toast(`${portfolioName} is suspended due to 3 warnings.`, 'crimson');
+        return;
+      }
+      sim.midSpeechPopp = {
+        asker: portfolioName,
+        reason: `Delegate of ${portfolioName} raised a Point of Personal Privilege (audibility / pace / clarity).`
+      };
+      simChairSay(`Speech paused! Point of Personal Privilege recognized from ${portfolioName}.`, false);
+      simAddTranscript(portfolioName, `Raised Point of Personal Privilege during ${sim.currentSpeaker}'s speech.`, 'POINT');
+      renderSimLive();
+    }
+
+    function simResolveMidSpeechPopp() {
+      sim.midSpeechPopp = null;
+      simChairSay(`Point of Personal Privilege addressed. Delegate of ${sim.currentSpeaker}, please continue.`);
+      renderSimLive();
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 6: POINTS FLOOR, OCCASIONAL CHAIR QUESTIONS & TWO-WAY FOLLOW-UPS
+    // -------------------------------------------------------------------------
+    async function simOpenPointsAfterSpeech(speakerName, yieldedToQuestions = true) {
+      clearSimTimers();
+      sim.phase = 'POINTS_FLOOR';
+      sim.activePointQueue = [];
+      sim.activePointIdx = 0;
+      sim.humanFollowUpCount = 0;
+      sim.speechesSinceMotionPrompt++;
+      sim.speechesSinceChairQ++;
+
+      const speakerDel = getSimDelegate(speakerName);
+      const aiOthers = getSimPresent().filter(d => !d.isHuman && d.name !== speakerName);
+
+      simSetBusy(true);
+
+      // 1) AI Delegates may or may not raise Points (POI, POC, POO, or POPP)
+      if (aiOthers.length > 0 && (yieldedToQuestions || Math.random() < 0.72)) {
+        const numPoints = Math.random() < 0.25 ? 0 : (Math.random() < 0.65 ? 1 : 2);
+        const askers = pickRandomSubset(aiOthers, numPoints, numPoints);
+
+        for (const asker of askers) {
+          const r = Math.random();
+          let pType = 'POI';
+          if (r < 0.48) pType = 'POI';
+          else if (r < 0.74) pType = 'POC';
+          else if (r < 0.88) pType = 'POO';
+          else pType = 'POPP';
+
+          const ptPrompt = `You are ${asker.name} in ${sim.committee} ("${sim.agenda}").
+${speakerName} just delivered this speech: "${sim.currentSpeechText.slice(0, 400)}"
+Raise a sharp, fiery ${POINT_META[pType]?.label || pType} (${pType}) in 1-2 plain-English sentences.
+${pType === 'POPP' ? 'Briefly raise a realistic Point of Personal Privilege (e.g. asking speaker to clarify a figure or slow down).' : 'Directly challenge a weakness or contradiction in their speech using a concrete real-world stat, year, or treaty.'}
+No high-end academic buzzwords.`;
+
+          const qText = await callSimGemini(ptPrompt, () => buildFallbackAiPoint(asker.name, speakerName, pType));
+          sim.activePointQueue.push({
+            id: 'spt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            asker: asker.name,
+            isChairQuestion: false,
+            type: pType,
+            text: qText,
+            isHuman: false,
+            answer: '',
+            followUpRequested: false,
+            followUpText: '',
+            followUpAnswer: '',
+            overruled: false,
+            chairRuling: '',
+            done: false
+          });
+          simAddTranscript(asker.name, `[${pType} to ${speakerName}] ${qText}`, 'POINT');
+        }
+      }
+
+      // 2) Occasional AI Chair Question (~30% chance, minimum 2-speech cooldown so not too often!)
+      if (sim.chairMode === 'AI' && sim.speechesSinceChairQ >= 2 && Math.random() < 0.30) {
+        sim.speechesSinceChairQ = 0;
+        const cqPrompt = `You are the strict Presiding Officer (Chair) of ${sim.committee} ("${sim.agenda}").
+${speakerName} just said: "${sim.currentSpeechText.slice(0, 350)}"
+Ask 1 crisp, tough, data-focused Chair's Question demanding exact funding, legal backing, or proof for their claim. Plain spoken, 1 sentence only.`;
+        const cqText = await callSimGemini(
+          cqPrompt,
+          () => `Chair's Question to ${speakerName}: Which binding legal mechanism or exact funding source guarantees your proposal won't fail like prior voluntary frameworks?`
+        );
+        sim.activePointQueue.push({
+          id: 'scq_' + Date.now(),
+          asker: 'AI Presiding Officer',
+          isChairQuestion: true,
+          type: 'CHAIR_Q',
+          text: cqText,
+          isHuman: false,
+          answer: '',
+          followUpRequested: false,
+          followUpText: '',
+          followUpAnswer: '',
+          overruled: false,
+          chairRuling: '',
+          done: false
+        });
+        simAddTranscript('AI Chair', `[Chair's Question to ${speakerName}] ${cqText}`, 'CHAIR');
+      }
+
+      simSetBusy(false);
+
+      if (sim.activePointQueue.length > 0) {
+        const firstPt = sim.activePointQueue[0];
+        simChairSay(`Floor is open for Points following ${speakerName}. Recognizing ${firstPt.asker} (${firstPt.isChairQuestion ? "Chair's Question" : firstPt.type}).`);
+        // If AI speaker needs to answer an AI point automatically:
+        if (speakerDel && !speakerDel.isHuman && !firstPt.isHuman) {
+          renderSimLive();
+          simAutoAiAnswerCurrentPoint();
+          return;
+        }
+      } else {
+        simChairSay(`Floor is open for Points following ${speakerName}. Human delegates may raise a POI, POC, POO, POPI, or POPP—or proceed to the next speaker.`);
+      }
+
+      renderSimLive();
+
+      // If all AI and no points, move on automatically
+      if (getSimHumans().length === 0 && sim.activePointQueue.length === 0 && sim.chairMode === 'AI') {
+        setTimeout(() => simFinishPointsAndProceed(), 1000);
+      }
+    }
+
+    async function simAutoAiAnswerCurrentPoint() {
+      const pt = sim.activePointQueue[sim.activePointIdx];
+      if (!pt || pt.done || pt.overruled) return;
+      const speakerName = sim.currentSpeaker;
+      const speakerDel = getSimDelegate(speakerName);
+      if (!speakerDel || speakerDel.isHuman) return;
+
+      simSetBusy(true);
+      const ansPrompt = `You are ${speakerName} in ${sim.committee} ("${sim.agenda}").
+${pt.asker} just asked this ${pt.isChairQuestion ? "Chair's Question" : pt.type}: "${pt.text}"
+Give a fiery, direct 2-sentence answer using real facts, numbers, or policy logic. Plain English, no academic fluff.`;
+      const ans = await callSimGemini(
+        ansPrompt,
+        () => `${speakerName} stands by our record: our 2024 compliance report verified a 74% implementation rate, and we challenge ${pt.asker} to match that transparency before throwing accusations.`
+      );
+      simSetBusy(false);
+
+      pt.answer = ans;
+      simAddTranscript(speakerName, `[Reply to ${pt.asker}] ${ans}`, 'SPEECH');
+      renderSimLive();
+
+      // If the questioner was also AI, decide whether to ask 1 follow-up or finish
+      if (!pt.isHuman && !pt.isChairQuestion && Math.random() < 0.35 && !pt.followUpText) {
+        simSetBusy(true);
+        const fuPrompt = `You are ${pt.asker}. ${speakerName} replied: "${ans}". Ask 1 sharp 1-sentence follow-up exposing what they dodged.`;
+        const fu = await callSimGemini(fuPrompt, () => `Follow-up: You still dodged the core funding number—who pays when a member state defaults?`);
+        const fuAns = await callSimGemini(
+          `You are ${speakerName}. Reply to ${pt.asker}'s follow-up "${fu}" in 1 punchy sentence with a concrete mechanism.`,
+          () => `Funding comes directly from assessed tiered contributions audited annually by an independent compliance board.`
+        );
+        simSetBusy(false);
+        pt.followUpRequested = true;
+        pt.followUpText = fu;
+        pt.followUpAnswer = fuAns;
+        pt.done = true;
+        simAddTranscript(pt.asker, `[Follow-up] ${fu}`, 'POINT');
+        simAddTranscript(speakerName, `[Follow-up Reply] ${fuAns}`, 'SPEECH');
+        renderSimLive();
+      } else if (!pt.isHuman) {
+        pt.done = true;
+        renderSimLive();
+      }
+
+      // Auto-advance for all-AI turns
+      if (getSimHumans().length === 0 && sim.chairMode === 'AI') {
+        setTimeout(() => simAdvanceNextPoint(), 1400);
+      }
+    }
+
+    async function simSubmitHumanPointToSpeaker(e) {
+      e.preventDefault();
+      const seat = getActiveHumanSeat();
+      const askerName = seat ? seat.name : (getSimHumans().find(h => h.name !== sim.currentSpeaker)?.name || '');
+      if (!askerName) { toast('Switch to a Human delegate screen to raise a point.', 'gold'); return; }
+      if (askerName === sim.currentSpeaker) { toast('You cannot raise a point on your own speech.', 'gold'); return; }
+
+      const askerDel = getSimDelegate(askerName);
+      if (askerDel && (askerDel.warnings || 0) >= 3) {
+        toast(`${askerName} has 3 warnings and cannot raise points.`, 'crimson');
+        return;
+      }
+
+      const pType = document.getElementById('simHumanPointType')?.value || 'POI';
+      const inp = document.getElementById('simHumanPointInput');
+      const text = (inp?.value || '').trim();
+      if (!text) { toast('Type your question or point first.', 'gold'); return; }
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(askerName, text, POINT_META[pType]?.label || pType);
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (inp) inp.value = '';
+        // CHAIR INTERVENES — STRICTLY DENIES FOLLOW-UPS & ISSUES WARNING
+        applyChairIntervention(askerName, disc.reason + ' No follow-up will be entertained.', disc.severity === 'severe');
+        return;
+      }
+
+      if (inp) inp.value = '';
+      const newPt = {
+        id: 'shpt_' + Date.now(),
+        asker: askerName,
+        isChairQuestion: false,
+        type: pType,
+        text,
+        isHuman: true,
+        answer: '',
+        followUpRequested: false,
+        followUpText: '',
+        followUpAnswer: '',
+        overruled: false,
+        chairRuling: '',
+        done: false
+      };
+
+      sim.activePointQueue.push(newPt);
+      sim.activePointIdx = sim.activePointQueue.length - 1;
+      sim.humanFollowUpCount = 0;
+      simAddTranscript(askerName, `[${pType} to ${sim.currentSpeaker}] ${text}`, 'POINT');
+      simChairSay(`Recognized ${pType} from ${askerName} to ${sim.currentSpeaker}.`);
+      renderSimLive();
+
+      const speakerDel = getSimDelegate(sim.currentSpeaker);
+      if (pType === 'POPI') {
+        // AI Chair answers Parliamentary Inquiry directly
+        simSetBusy(true);
+        const ruleAns = await callSimGemini(
+          `As the MUN Chair, answer this Point of Parliamentary Inquiry from ${askerName} in 1 clear sentence: "${text}"`,
+          () => `Chair's Ruling: Standard parliamentary procedure applies—motions require a simple majority and delegates may request up to two follow-ups at the Chair's discretion.`
+        );
+        simSetBusy(false);
+        newPt.answer = `Chair: ${ruleAns}`;
+        newPt.done = true;
+        simAddTranscript('AI Chair', ruleAns, 'CHAIR');
+        renderSimLive();
+      } else if (speakerDel && !speakerDel.isHuman) {
+        await simAutoAiAnswerCurrentPoint();
+      }
+    }
+
+    async function simAnswerCurrentPoint(e) {
+      e.preventDefault();
+      const pt = sim.activePointQueue[sim.activePointIdx];
+      if (!pt) return;
+      const inp = document.getElementById('simHumanAnswerInput');
+      const ans = (inp?.value || '').trim();
+      if (!ans) { toast('Type your reply first.', 'gold'); return; }
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(sim.currentSpeaker, ans, 'Answer to Point');
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (inp) inp.value = '';
+        applyChairIntervention(sim.currentSpeaker, disc.reason, disc.severity === 'severe');
+        return;
+      }
+
+      pt.answer = ans;
+      simAddTranscript(sim.currentSpeaker, `[Reply to ${pt.asker}] ${ans}`, 'SPEECH');
+      renderSimLive();
+
+      // If the questioner was AI (not Chair Q and not POPP), AI may request a fiery follow-up (~55% chance)
+      if (!pt.isHuman && !pt.isChairQuestion && pt.type !== 'POPP' && Math.random() < 0.55) {
+        simSetBusy(true);
+        const fuPrompt = `You are ${pt.asker} in ${sim.committee}. You asked ${sim.currentSpeaker}: "${pt.text}".
+They replied: "${ans}".
+Ask a sharp, fiery 1-sentence follow-up pressing them for hard numbers or calling out what they avoided.`;
+        const fuText = await callSimGemini(
+          fuPrompt,
+          () => `Follow-up: That answer avoids hard numbers—what exact enforcement penalty will ${sim.currentSpeaker} accept if targets are missed?`
+        );
+        simSetBusy(false);
+        pt.followUpRequested = true;
+        pt.followUpText = fuText;
+        simChairSay(`${pt.asker} has requested a follow-up—granted by the Chair. Delegate of ${sim.currentSpeaker}, please respond.`);
+        simAddTranscript(pt.asker, `[Follow-up] ${fuText}`, 'POINT');
+        renderSimLive();
+      } else {
+        pt.done = true;
+        simChairSay(`Answer noted by ${sim.currentSpeaker}.`);
+        renderSimLive();
+      }
+    }
+
+    async function simRequestHumanFollowUp(e) {
+      e.preventDefault();
+      const pt = sim.activePointQueue[sim.activePointIdx];
+      if (!pt || pt.overruled) return;
+      if (sim.humanFollowUpCount >= 2) {
+        toast('Maximum 2 follow-ups reached.', 'gold');
+        return;
+      }
+
+      const inp = document.getElementById('simHumanFollowUpInput');
+      const fuText = (inp?.value || '').trim();
+      if (!fuText) { toast('Type your follow-up question first.', 'gold'); return; }
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(pt.asker, fuText, 'Follow-up Question');
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (inp) inp.value = '';
+        pt.overruled = true;
+        pt.done = true;
+        applyChairIntervention(pt.asker, disc.reason + ' Follow-up DENIED.', disc.severity === 'severe');
+        return;
+      }
+
+      if (inp) inp.value = '';
+      sim.humanFollowUpCount++;
+      pt.followUpRequested = true;
+      pt.followUpText = fuText;
+      simAddTranscript(pt.asker, `[Follow-up #${sim.humanFollowUpCount}] ${fuText}`, 'POINT');
+      renderSimLive();
+
+      const speakerDel = getSimDelegate(sim.currentSpeaker);
+      if (speakerDel && !speakerDel.isHuman) {
+        simSetBusy(true);
+        const fuAns = await callSimGemini(
+          `You are ${sim.currentSpeaker} in ${sim.committee}. ${pt.asker} pressed you with a follow-up: "${fuText}". Reply fiercely in 1-2 plain-English sentences backed by concrete numbers or legal precedent.`,
+          () => `${sim.currentSpeaker} will not be lectured on numbers—we have already backed binding 90-day compliance reviews with full transparency.`
+        );
+        simSetBusy(false);
+        pt.followUpAnswer = fuAns;
+        pt.done = true;
+        simAddTranscript(sim.currentSpeaker, `[Follow-up Reply] ${fuAns}`, 'SPEECH');
+        renderSimLive();
+      }
+    }
+
+    async function simAnswerFollowUp(e) {
+      e.preventDefault();
+      const pt = sim.activePointQueue[sim.activePointIdx];
+      if (!pt) return;
+      const inp = document.getElementById('simHumanFollowUpAnsInput');
+      const ans = (inp?.value || '').trim();
+      if (!ans) { toast('Type your follow-up reply first.', 'gold'); return; }
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(sim.currentSpeaker, ans, 'Follow-up Reply');
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (inp) inp.value = '';
+        applyChairIntervention(sim.currentSpeaker, disc.reason, disc.severity === 'severe');
+        return;
+      }
+
+      pt.followUpAnswer = ans;
+      pt.done = true;
+      simAddTranscript(sim.currentSpeaker, `[Follow-up Reply] ${ans}`, 'SPEECH');
+      simChairSay(`Follow-up concluded. Thank you, ${sim.currentSpeaker}.`);
+      renderSimLive();
+    }
+
+    function simAdvanceNextPoint() {
+      if (sim.activePointIdx + 1 < sim.activePointQueue.length) {
+        sim.activePointIdx++;
+        const nextPt = sim.activePointQueue[sim.activePointIdx];
+        simChairSay(`Recognizing next point from ${nextPt.asker} (${nextPt.isChairQuestion ? "Chair's Question" : nextPt.type}).`);
+        renderSimLive();
+        const speakerDel = getSimDelegate(sim.currentSpeaker);
+        if (speakerDel && !speakerDel.isHuman && !nextPt.isHuman && !nextPt.answer) {
+          simAutoAiAnswerCurrentPoint();
+        }
+      } else {
+        simFinishPointsAndProceed();
+      }
+    }
+
+    function simChairAskQuestionPrompt() {
+      if (sim.chairMode !== 'HUMAN') return;
+      if (!sim.currentSpeaker) {
+        toast('Wait for an active speaker on the floor first.', 'gold');
+        return;
+      }
+      const box = document.getElementById('simHumanChairQBox');
+      if (box) {
+        box.classList.toggle('hidden');
+        document.getElementById('simHumanChairQInput')?.focus();
+      } else {
+        // Move to points floor with an inline Chair Q composer
+        sim.phase = 'POINTS_FLOOR';
+        renderSimLive();
+        const box2 = document.getElementById('simHumanChairQBox');
+        if (box2) box2.classList.remove('hidden');
+      }
+    }
+
+    function simSubmitHumanChairQuestion(e) {
+      e.preventDefault();
+      if (sim.chairMode !== 'HUMAN') return;
+      const inp = document.getElementById('simHumanChairQInput');
+      const qText = (inp?.value || '').trim();
+      if (!qText) return;
+      inp.value = '';
+      document.getElementById('simHumanChairQBox')?.classList.add('hidden');
+
+      sim.phase = 'POINTS_FLOOR';
+      const cq = {
+        id: 'hcq_' + Date.now(),
+        asker: `Chair (${sim.userName || 'Dais'})`,
+        isChairQuestion: true,
+        type: 'CHAIR_Q',
+        text: qText,
+        isHuman: true,
+        answer: '',
+        followUpRequested: false,
+        followUpText: '',
+        followUpAnswer: '',
+        overruled: false,
+        chairRuling: '',
+        done: false
+      };
+      sim.activePointQueue.push(cq);
+      sim.activePointIdx = sim.activePointQueue.length - 1;
+      simChairSay(`Chair's Question to ${sim.currentSpeaker}: ${qText}`);
+      renderSimLive();
+
+      const speakerDel = getSimDelegate(sim.currentSpeaker);
+      if (speakerDel && !speakerDel.isHuman) {
+        simAutoAiAnswerCurrentPoint();
+      }
+    }
+
+    function simChairOverrulePoint(ptId) {
+      if (sim.chairMode !== 'HUMAN') return;
+      const pt = sim.activePointQueue.find(x => x.id === ptId);
+      if (!pt) return;
+      pt.overruled = true;
+      pt.done = true;
+      applyChairIntervention(pt.asker, `Point overruled as out of order by the Presiding Officer.`, true);
+    }
+
+    function simHumanChairWarnDelegate(portfolioName) {
+      if (sim.chairMode !== 'HUMAN') return;
+      applyChairIntervention(portfolioName, `Formal warning issued for unparliamentary conduct.`, true);
+    }
+
+    function simFinishPointsAndProceed() {
+      // Every 2 speeches in GSL (or when queue empties), open floor for Motions (Mod / Unmod)
+      if (sim.debateMode === 'GSL' && sim.speechesSinceMotionPrompt >= 2) {
+        sim.speechesSinceMotionPrompt = 0;
+        simOpenMotionsFloor();
+      } else {
+        simStartNextSpeaker();
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 7: MOTIONS FLOOR (MOD CAUCUS / UNMOD CAUCUS) & CHAIR CONTROLS
+    // -------------------------------------------------------------------------
+    function simOpenMotionsFloor() {
+      clearSimTimers();
+      sim.phase = 'MOTION_FLOOR';
+      sim.pendingMotions = [];
+      sim.activeVoteMotionIdx = 0;
+      sim.currentVotes = {};
+
+      const aiPresent = getSimPresent().filter(d => !d.isHuman);
+      const aiProposers = pickRandomSubset(aiPresent, Math.min(1, aiPresent.length), Math.min(2, aiPresent.length));
+      const subTopics = [
+        `Binding Enforcement & Sanctions on ${sim.agenda}`,
+        `Funding Accountability & Oversight Audits`,
+        `Drafting Actionable Clauses & Bloc Consensus`,
+        `Protecting Sovereignty vs. International Verification`
+      ];
+
+      aiProposers.forEach((del, idx) => {
+        const isUnmod = idx === 1 && Math.random() < 0.45;
+        const topic = isUnmod ? `Lobbying & Drafting Working Papers` : subTopics[Math.floor(Math.random() * subTopics.length)];
+        sim.pendingMotions.push({
+          id: 'smot_' + Date.now() + '_' + idx,
+          proposer: del.name,
+          type: isUnmod ? 'Unmoderated Caucus' : 'Moderated Caucus',
+          topic,
+          totalMins: isUnmod ? 5 : 6,
+          spkSecs: isUnmod ? 0 : 60,
+          isAgendaMotion: false
+        });
+        simAddTranscript(del.name, `Raised ${isUnmod ? 'Unmoderated Caucus (5m)' : `Moderated Caucus (6m / 60s)`} on "${topic}".`, 'MOTION');
+      });
+
+      simChairSay(`The floor is now open for Points or Motions (Moderated Caucus / Unmoderated Caucus). Propose a motion or proceed to voting in order.`);
+      renderSimLive();
+
+      if (getSimHumans().length === 0 && sim.chairMode === 'AI') {
+        setTimeout(() => simProceedToMotionsVote(), 1200);
+      }
+    }
+
+    async function simSubmitHumanMotion(e) {
+      e.preventDefault();
+      const seat = getActiveHumanSeat();
+      const proposer = seat ? seat.name : (getSimHumans()[0]?.name || 'Chair');
+      const mType = document.getElementById('simHumanMotionType')?.value || 'Moderated Caucus';
+      const topicInp = document.getElementById('simHumanMotionTopic');
+      const topic = (topicInp?.value || '').trim();
+      const mins = Math.max(2, Math.min(15, parseInt(document.getElementById('simHumanMotionMins')?.value || '6', 10) || 6));
+      const spkSecs = Math.max(30, Math.min(120, parseInt(document.getElementById('simHumanMotionSpk')?.value || '60', 10) || 60));
+
+      if (!topic) { toast('Enter a topic for your motion.', 'gold'); return; }
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(proposer, topic, mType);
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (topicInp) topicInp.value = '';
+        applyChairIntervention(proposer, disc.reason, disc.severity === 'severe');
+        return;
+      }
+
+      if (topicInp) topicInp.value = '';
+      sim.pendingMotions.push({
+        id: 'shmot_' + Date.now(),
+        proposer,
+        type: mType,
+        topic,
+        totalMins: mins,
+        spkSecs: mType === 'Unmoderated Caucus' ? 0 : spkSecs,
+        isAgendaMotion: false
+      });
+      simAddTranscript(proposer, `Raised ${mType} (${mins}m${mType === 'Moderated Caucus' ? ` / ${spkSecs}s` : ''}) on "${topic}".`, 'MOTION');
+      toast(`Motion added to voting order (#${sim.pendingMotions.length}).`, 'forest');
+      renderSimLive();
+    }
+
+    function simProceedToMotionsVote() {
+      if (sim.pendingMotions.length === 0) {
+        simSkipMotionsToGsl();
+        return;
+      }
+      simStartMotionVote(0);
+    }
+
+    function simSkipMotionsToGsl() {
+      sim.debateMode = 'GSL';
+      sim.debateTopic = "General Speakers' List";
+      sim.speakerSecs = sim.gslSecs;
+      simOpenGslEnrollment();
+    }
+
+    function simChairOpenMotionsFloor() {
+      if (sim.chairMode !== 'HUMAN') return;
+      simOpenMotionsFloor();
+    }
+
+    function simChairReturnToGsl() {
+      if (sim.chairMode !== 'HUMAN') return;
+      simSkipMotionsToGsl();
+    }
+
+    function simChairForceNext() {
+      if (sim.chairMode !== 'HUMAN') return;
+      if (sim.phase === 'ROLL_CALL') simFinishRollCall();
+      else if (sim.phase === 'AGENDA_MOTION') simProceedToAgendaVote();
+      else if (sim.phase === 'AGENDA_VOTE' || sim.phase === 'MOTION_VOTE') {
+        if (!sim.voteResolved) simResolveActiveVote();
+        else simNextAfterVote();
+      } else if (sim.phase === 'GSL_ENROLL') simBeginSpeakersList();
+      else if (sim.phase === 'SPEAKING') simOpenPointsAfterSpeech(sim.currentSpeaker || 'Floor');
+      else if (sim.phase === 'POINTS_FLOOR') simFinishPointsAndProceed();
+      else if (sim.phase === 'MOTION_FLOOR') simProceedToMotionsVote();
+      else if (sim.phase === 'UNMOD') simEndUnmodCaucus();
+    }
+
+    // -------------------------------------------------------------------------
+    // PHASE 8: UNMODERATED CAUCUS (LOBBYING FLOOR)
+    // -------------------------------------------------------------------------
+    function simStartUnmodCaucus(topic, totalMins) {
+      clearSimTimers();
+      sim.phase = 'UNMOD';
+      sim.debateMode = 'UNMOD';
+      sim.debateTopic = topic;
+      sim.remSecs = (totalMins || 5) * 60;
+      sim.unmodChat = [{
+        sender: 'Floor Notice',
+        text: `Unmoderated Caucus open for ${totalMins} minutes on "${topic}". Lobby AI & Human delegations to build your bloc.`,
+        time: nowClock()
+      }];
+
+      simChairSay(`Motion for Unmoderated Caucus (${totalMins} min) PASSED! Delegates may now lobby informally.`);
+      renderSimLive();
+
+      simTimerInterval = setInterval(() => {
+        if (sim.remSecs > 0) {
+          sim.remSecs--;
+          const el = document.getElementById('simUnmodTimer');
+          if (el) el.textContent = fmtSecs(sim.remSecs);
+        } else {
+          simEndUnmodCaucus();
+        }
+      }, 1000);
+    }
+
+    async function simSendUnmodMessage(e) {
+      e.preventDefault();
+      const seat = getActiveHumanSeat();
+      const sender = seat ? seat.name : (getSimHumans()[0]?.name || 'Chair');
+      const target = document.getElementById('simUnmodTargetSelect')?.value || 'ALL';
+      const inp = document.getElementById('simUnmodMsgInput');
+      const text = (inp?.value || '').trim();
+      if (!text) return;
+
+      simSetBusy(true);
+      const disc = await evaluateChairDiscretion(sender, text, 'Lobbying Message');
+      simSetBusy(false);
+
+      if (disc.blocked) {
+        if (inp) inp.value = '';
+        applyChairIntervention(sender, disc.reason, disc.severity === 'severe');
+        return;
+      }
+
+      if (inp) inp.value = '';
+      const label = target === 'ALL' ? `${sender} (To Floor)` : `${sender} -> ${target}`;
+      sim.unmodChat.push({ sender: label, text, time: nowClock() });
+      simAddTranscript(label, text, 'UNMOD');
+      renderSimLive();
+
+      // Trigger fiery AI lobbying response
+      const aiPool = getSimPresent().filter(d => !d.isHuman && d.name !== sender);
+      const responder = target !== 'ALL'
+        ? aiPool.find(d => d.name === target)
+        : aiPool[Math.floor(Math.random() * aiPool.length)];
+
+      if (responder) {
+        simSetBusy(true);
+        const reply = await callSimGemini(
+          `You are ${responder.name} during an Unmoderated Caucus on "${sim.debateTopic}" (${sim.agenda}).
+${sender} just told you: "${text}".
+Respond in 1-2 sharp, tactical plain-English sentences negotiating clauses, demanding data/funding, or forming/rejecting an alliance.`,
+          () => `${sender}, we can co-author Clause 2 if you drop the blanket sanctions and put real audit dates in writing.`
+        );
+        simSetBusy(false);
+        sim.unmodChat.push({ sender: `${responder.name} (AI)`, text: reply, time: nowClock() });
+        simAddTranscript(responder.name, `[Unmod Reply] ${reply}`, 'UNMOD');
+        renderSimLive();
+      }
+    }
+
+    function simEndUnmodCaucus() {
+      clearSimTimers();
+      simChairSay(`Unmoderated Caucus has elapsed. Returning to formal debate.`);
+      simOpenMotionsFloor();
+    }
+
+    // -------------------------------------------------------------------------
+    // MAIN SIMULATION LIVE RENDERER (VARYING SCREENS PER DELEGATE + CHAIR LOCK)
+    // -------------------------------------------------------------------------
+    function renderSimLive() {
+      const sbComm = document.getElementById('simSbCommittee');
+      const sbAg = document.getElementById('simSbAgenda');
+      const sbChairTitle = document.getElementById('simSbChairTitle');
+      const sbChairSub = document.getElementById('simSbChairSub');
+      const sbPhase = document.getElementById('simSbPhasePill');
+      if (sbComm) sbComm.textContent = sim.committee || 'Committee';
+      if (sbAg) sbAg.textContent = sim.agenda || 'Agenda';
+      if (sbChairTitle) sbChairTitle.textContent = sim.chairMode === 'AI' ? 'AI Presiding Officer' : `Chair: ${sim.userName || 'You'}`;
+      if (sbChairSub) sbChairSub.textContent = sim.chairMode === 'AI' ? 'Chair Powers Locked' : 'Full Dais Control';
+      if (sbPhase) sbPhase.textContent = sim.phase.replace('_', ' ');
+
+      const { present, simple, special } = getSimMajorities();
+      if (document.getElementById('simSbPresent')) document.getElementById('simSbPresent').textContent = present;
+      if (document.getElementById('simSbSpecial')) document.getElementById('simSbSpecial').textContent = special;
+      if (document.getElementById('simSbSimple')) document.getElementById('simSbSimple').textContent = simple;
+
+      // Top bar & Chair-only power gating
+      const topMode = document.getElementById('simTopModeBadge');
+      const topTopic = document.getElementById('simTopTopicText');
+      const chairCtrls = document.getElementById('simChairOnlyControls');
+      const delLockBadge = document.getElementById('simDelegateLockedBadge');
+      const chitBadge = document.getElementById('simTopChitBadge');
+
+      if (topMode) topMode.textContent = `${sim.debateMode} • ${sim.phase.replace('_', ' ')}`;
+      if (topTopic) topTopic.textContent = sim.debateTopic || sim.agenda;
+      if (chairCtrls) {
+        chairCtrls.classList.toggle('hidden', sim.chairMode !== 'HUMAN');
+        chairCtrls.classList.toggle('flex', sim.chairMode === 'HUMAN');
+      }
+      if (delLockBadge) {
+        delLockBadge.classList.toggle('hidden', sim.chairMode === 'HUMAN');
+        delLockBadge.classList.toggle('inline-flex', sim.chairMode !== 'HUMAN');
+      }
+      if (chitBadge) {
+        const activeCount = sim.activeViewSeat === 'CHAIR'
+          ? sim.chits.length
+          : sim.chits.filter(c => c.from === sim.activeViewSeat || (c.to === sim.activeViewSeat && c.status === 'valid')).length;
+        chitBadge.textContent = activeCount;
+      }
+
+      // Sidebar Roster
+      const rosterBox = document.getElementById('simSbRoster');
+      if (rosterBox) {
+        rosterBox.innerHTML = sim.delegates.map(d => {
+          const isSpeaking = sim.currentSpeaker === d.name && (sim.phase === 'SPEAKING' || sim.phase === 'POINTS_FLOOR');
+          const voteVal = sim.currentVotes[d.name];
+          const warnTag = d.warnings > 0 ? `<span class="px-1.5 py-0.5 rounded bg-[#B91C1C] text-white text-[9px] font-extrabold">⚠ ${d.warnings}/3</span>` : '';
+          return `
+            <div class="px-3 py-2 rounded-2xl border transition-colors ${isSpeaking ? 'bg-[#1D442B] border-[#D4A843]' : 'bg-[#0D2417] border-white/5'}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-base leading-none">${getFlag(d.name)}</span>
+                  <div class="min-w-0">
+                    <div class="text-xs font-extrabold text-white truncate">${esc(d.name)}</div>
+                    <div class="text-[10px] font-bold ${d.isHuman ? 'text-[#D4A843]' : 'text-white/50'} truncate">
+                      ${d.isHuman ? `HUMAN${d.playerName ? ' • ' + esc(d.playerName) : ''}` : 'AI Delegate'}
+                    </div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  ${warnTag}
+                  ${voteVal ? `<span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${voteVal === 'FOR' ? 'bg-[#2E6B4A] text-white' : voteVal === 'AGAINST' ? 'bg-[#B91C1C] text-white' : 'bg-white/20 text-white'}">${voteVal}</span>` : `<span class="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold ${d.attendance === 'A' ? 'bg-white/10 text-white/40' : 'bg-[#D4A843]/20 text-[#D4A843]'}">${d.attendance}</span>`}
+                  ${sim.chairMode === 'HUMAN' ? `<button type="button" onclick="simHumanChairWarnDelegate('${esc(d.name).replace(/'/g, "\\'")}')" title="Issue Formal Warning" class="px-1.5 py-0.5 rounded bg-[#B91C1C]/30 hover:bg-[#B91C1C] text-[9px] font-extrabold text-white">⚠</button>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Per-Delegate Perspective Switcher Bar (Varying Screens per Delegate!)
+      const perspTabs = document.getElementById('simPerspectiveTabs');
+      const seatMeta = document.getElementById('simActiveSeatMeta');
+      const humans = getSimHumans();
+      if (perspTabs) {
+        const tabs = [];
+        if (sim.chairMode === 'HUMAN') {
+          const active = sim.activeViewSeat === 'CHAIR';
+          tabs.push(`
+            <button type="button" onclick="simSwitchPerspective('CHAIR')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors flex items-center gap-1.5 ${active ? 'bg-[#143622] text-white shadow-xs' : 'bg-white text-[#1A1A18] border border-[#DED6C6] hover:bg-[#EAE3D2]'}">
+              <span>🔨</span><span>Chair Dais (${esc(sim.userName || 'You')})</span>
+            </button>
+          `);
+        }
+        humans.forEach(h => {
+          const active = sim.activeViewSeat === h.name;
+          const theme = getSeatTheme(h.name);
+          const unread = sim.chits.filter(c => c.unreadBy === h.name && c.status === 'valid').length;
+          tabs.push(`
+            <button type="button" onclick="simSwitchPerspective('${esc(h.name).replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 ${active ? `${theme.badge} shadow-sm scale-[1.02]` : 'bg-white text-[#1A1A18] border border-[#DED6C6] hover:bg-[#EAE3D2]'}">
+              <span>${getFlag(h.name)}</span>
+              <span>${esc(h.name)}${h.playerName ? ` (${esc(h.playerName)})` : ''}</span>
+              ${unread > 0 ? `<span class="px-1.5 py-0.2 rounded-full bg-[#D4A843] text-[#1A1A18] text-[9px] font-mono">${unread}</span>` : ''}
+            </button>
+          `);
+        });
+        if (tabs.length === 0) {
+          tabs.push(`<span class="text-xs font-bold text-[#57534A]">All-AI Committee Spectator Screen</span>`);
+        }
+        perspTabs.innerHTML = `<span class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mr-1">Active Desk:</span>` + tabs.join('');
+      }
+
+      const activeSeat = getActiveHumanSeat();
+      if (seatMeta) {
+        if (activeSeat) {
+          seatMeta.innerHTML = `Desk: <strong>${esc(activeSeat.name)}</strong> &bull; Speeches: <span class="font-mono">${activeSeat.speeches}</span> &bull; Warnings: <span class="font-mono ${activeSeat.warnings > 0 ? 'text-[#B91C1C]' : ''}">${activeSeat.warnings}/3</span>`;
+        } else if (sim.activeViewSeat === 'CHAIR') {
+          seatMeta.textContent = 'Presiding Officer View (Full Dais Controls)';
+        } else {
+          seatMeta.textContent = 'AI Auto-Simulation Running';
+        }
+      }
+
+      // Render Dynamic Stage Content based on sim.phase & sim.activeViewSeat
+      const stage = document.getElementById('simStageContainer');
+      if (!stage) return;
+
+      const seatHeaderBanner = activeSeat ? (() => {
+        const theme = getSeatTheme(activeSeat.name);
+        return `
+          <div class="p-3 rounded-2xl border-2 ${theme.ring} bg-white flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${getFlag(activeSeat.name)}</span>
+              <div>
+                <div class="text-xs font-extrabold text-[#1A1A18]">${esc(activeSeat.name)} — ${esc(activeSeat.playerName || 'Human Delegate')} Desk</div>
+                <div class="text-[10px] font-bold text-[#6B675E]">Private screen • Your chits, scratchpad &amp; floor buttons apply strictly to ${esc(activeSeat.name)}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${theme.soft}">Warnings: ${activeSeat.warnings}/3</span>
+          </div>
+        `;
+      })() : '';
+
+      const chairQComposerHtml = sim.chairMode === 'HUMAN' ? `
+        <form id="simHumanChairQBox" onsubmit="simSubmitHumanChairQuestion(event)" class="hidden p-3.5 rounded-2xl bg-[#D4A843]/15 border border-[#D4A843] flex gap-2">
+          <input id="simHumanChairQInput" type="text" placeholder="Type your Chair's Question to ${esc(sim.currentSpeaker || 'the speaker')}..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold focus:outline-none" />
+          <button type="submit" class="px-4 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Ask Speaker</button>
+        </form>
+      ` : '';
+
+      // 1) ROLL CALL STAGE
+      if (sim.phase === 'ROLL_CALL') {
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-4">
+            <div class="text-center space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#8C6411]">Step 1 • Committee Roll Call</div>
+              <h2 class="text-2xl font-extrabold text-[#143622]">Mark Attendance to Begin Debate</h2>
+              <p class="text-xs text-[#6B675E]">AI delegates have already answered Roll Call. Human delegates must mark Present (P) or Present &amp; Voting (PV).</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-2xl mx-auto">
+              ${humans.map(h => `
+                <div class="p-4 rounded-2xl bg-white border ${sim.activeViewSeat === h.name ? 'border-2 border-[#143622]' : 'border-[#DED6C6]'} flex items-center justify-between gap-2">
+                  <div>
+                    <div class="font-extrabold text-sm text-[#1A1A18]">${getFlag(h.name)} ${esc(h.name)}</div>
+                    <div class="text-[11px] text-[#6B675E]">${esc(h.playerName || 'Human Delegate')}</div>
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" onclick="simSetHumanAttendance('${h.id}', 'P')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${h.attendance === 'P' ? 'bg-[#143622] text-white' : 'bg-[#EAE3D2] text-[#1A1A18]'}">P</button>
+                    <button type="button" onclick="simSetHumanAttendance('${h.id}', 'PV')" class="px-3 py-1.5 rounded-xl text-xs font-extrabold ${h.attendance === 'PV' ? 'bg-[#D4A843] text-[#1A1A18]' : 'bg-[#EAE3D2] text-[#1A1A18]'}">PV</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <div class="text-center pt-2">
+              <button type="button" onclick="simFinishRollCall()" class="px-6 py-3 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm">
+                Proceed to Motion to Set the Agenda &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 2) MOTION TO SET THE AGENDA STAGE
+      else if (sim.phase === 'AGENDA_MOTION') {
+        const mySeatName = activeSeat?.name;
+        const alreadyRaised = mySeatName && sim.pendingMotions.some(m => m.proposer === mySeatName);
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-5">
+            <div class="text-center space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#8C6411]">Step 2 • Setting the Agenda</div>
+              <h2 class="text-2xl font-extrabold text-[#143622]">Motion to Set the Agenda</h2>
+              <p class="text-xs text-[#6B675E]">Agenda: <strong>"${esc(sim.agenda)}"</strong>. Delegations raise hands and are voted on strictly in order.</p>
+            </div>
+
+            <div class="max-w-xl mx-auto space-y-2">
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Hands Raised (In Order)</div>
+              ${sim.pendingMotions.map((m, idx) => `
+                <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-[#143622] text-white font-mono text-[10px] font-extrabold flex items-center justify-center">#${idx + 1}</span>
+                    <span class="text-base">${getFlag(m.proposer)}</span>
+                    <span class="font-extrabold text-[#1A1A18]">${esc(m.proposer)}</span>
+                  </div>
+                  <span class="text-[11px] font-bold text-[#143622]">Motion to Set Agenda</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3">
+              ${mySeatName ? `
+                <button type="button" onclick="simSubmitHumanAgendaMotion('${esc(mySeatName).replace(/'/g, "\\'")}')" ${alreadyRaised ? 'disabled' : ''} class="px-5 py-3 rounded-2xl ${alreadyRaised ? 'bg-[#EAE3D2] text-[#7D776B]' : 'bg-[#D4A843] hover:bg-[#B57E18] text-[#1A1A18]'} font-extrabold text-sm">
+                  ✋ ${alreadyRaised ? `${esc(mySeatName)} Raised Hand` : `Raise Hand as ${esc(mySeatName)}`}
+                </button>
+              ` : ''}
+              <button type="button" onclick="simProceedToAgendaVote()" class="px-6 py-3 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm">
+                Move to In-Order Voting &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 3) VOTING STAGE (AGENDA VOTE OR MOTION VOTE)
+      else if (sim.phase === 'AGENDA_VOTE' || sim.phase === 'MOTION_VOTE') {
+        const mot = sim.pendingMotions[sim.activeVoteMotionIdx];
+        const votes = Object.values(sim.currentVotes);
+        const yCnt = votes.filter(v => v === 'FOR').length;
+        const nCnt = votes.filter(v => v === 'AGAINST').length;
+        const aCnt = votes.filter(v => v === 'ABSTAIN').length;
+        const mySeat = activeSeat;
+        const myVote = mySeat ? sim.currentVotes[mySeat.name] : null;
+
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-5 text-center">
+            <div class="space-y-1">
+              <span class="px-3 py-1 rounded-full bg-[#D4A843]/25 text-[#8C6411] text-[11px] font-extrabold uppercase">Vote #${sim.activeVoteMotionIdx + 1} of ${sim.pendingMotions.length}</span>
+              <h2 class="text-2xl font-extrabold text-[#143622]">${esc(mot?.type || 'Motion')}</h2>
+              <p class="text-sm font-bold text-[#57534A]">Proposed by ${getFlag(mot?.proposer)} <strong>${esc(mot?.proposer)}</strong> &bull; "${esc(mot?.topic)}"</p>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+              <div class="p-3 rounded-2xl bg-[#143622]/10 border border-[#143622]/20">
+                <div class="text-[10px] font-extrabold uppercase text-[#143622]">For</div>
+                <div class="font-mono font-extrabold text-2xl text-[#143622]">${yCnt}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#B91C1C]/10 border border-[#B91C1C]/20">
+                <div class="text-[10px] font-extrabold uppercase text-[#B91C1C]">Against</div>
+                <div class="font-mono font-extrabold text-2xl text-[#B91C1C]">${nCnt}</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-[#EAE3D2] border border-[#DED6C6]">
+                <div class="text-[10px] font-extrabold uppercase text-[#6B675E]">Abstain</div>
+                <div class="font-mono font-extrabold text-2xl text-[#57534A]">${aCnt}</div>
+              </div>
+            </div>
+
+            ${mySeat && !sim.voteResolved ? `
+              <div class="p-4 rounded-2xl bg-white border border-[#DED6C6] max-w-md mx-auto space-y-2.5">
+                <div class="text-xs font-extrabold text-[#1A1A18]">Cast Vote for ${esc(mySeat.name)} (${mySeat.attendance}):</div>
+                <div class="flex items-center justify-center gap-2">
+                  <button type="button" onclick="simCastHumanVote('${esc(mySeat.name).replace(/'/g, "\\'")}', 'FOR')" class="px-5 py-2.5 rounded-xl font-extrabold text-xs ${myVote === 'FOR' ? 'bg-[#143622] text-white' : 'bg-[#EAE3D2] hover:bg-[#143622] hover:text-white'}">FOR</button>
+                  <button type="button" onclick="simCastHumanVote('${esc(mySeat.name).replace(/'/g, "\\'")}', 'AGAINST')" class="px-5 py-2.5 rounded-xl font-extrabold text-xs ${myVote === 'AGAINST' ? 'bg-[#B91C1C] text-white' : 'bg-[#EAE3D2] hover:bg-[#B91C1C] hover:text-white'}">AGAINST</button>
+                  ${mySeat.attendance !== 'PV' ? `<button type="button" onclick="simCastHumanVote('${esc(mySeat.name).replace(/'/g, "\\'")}', 'ABSTAIN')" class="px-5 py-2.5 rounded-xl font-extrabold text-xs ${myVote === 'ABSTAIN' ? 'bg-[#57534A] text-white' : 'bg-[#EAE3D2]'}">ABSTAIN</button>` : ''}
+                </div>
+              </div>
+            ` : ''}
+
+            ${sim.voteResolved ? `
+              <div class="p-4 rounded-2xl max-w-md mx-auto font-extrabold text-sm ${sim.votePassed ? 'bg-[#143622] text-white' : 'bg-[#B91C1C] text-white'}">
+                MOTION ${sim.votePassed ? 'PASSED!' : 'FAILED — Moving to next motion in order'}
+              </div>
+              <button type="button" onclick="simNextAfterVote()" class="px-6 py-3 rounded-2xl bg-[#D4A843] hover:bg-[#B57E18] text-[#1A1A18] font-extrabold text-sm">
+                Continue &rarr;
+              </button>
+            ` : `
+              <button type="button" onclick="simResolveActiveVote()" class="px-5 py-2.5 rounded-2xl bg-[#143622] text-white font-extrabold text-xs">
+                Tally Votes Now
+              </button>
+            `}
+          </div>
+        `;
+      }
+
+      // 4) GSL ENROLLMENT STAGE
+      else if (sim.phase === 'GSL_ENROLL') {
+        const mySeat = activeSeat;
+        const inQueue = mySeat && sim.queue.includes(mySeat.name);
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-5 text-center">
+            <div class="space-y-1">
+              <div class="text-xs font-extrabold uppercase tracking-widest text-[#8C6411]">General Speakers' List</div>
+              <h2 class="text-2xl font-extrabold text-[#143622]">Speakers' List Enrollment</h2>
+              <p class="text-xs text-[#6B675E]">Time per speaker: <strong>${sim.gslSecs}s</strong>. Switch desks above if multiple humans want to join the GSL.</p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2 max-w-2xl mx-auto">
+              ${sim.queue.map((name, idx) => `
+                <div class="px-3 py-2 rounded-2xl bg-white border border-[#DED6C6] flex items-center gap-2 text-xs font-bold">
+                  <span class="font-mono text-[10px] text-[#8C6411]">#${idx + 1}</span>
+                  <span>${getFlag(name)}</span>
+                  <span>${esc(name)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+              ${mySeat ? `
+                <button type="button" onclick="simToggleHumanGslEnroll('${esc(mySeat.name).replace(/'/g, "\\'")}')" class="px-5 py-3 rounded-2xl font-extrabold text-sm ${inQueue ? 'bg-[#B91C1C]/15 text-[#B91C1C]' : 'bg-[#D4A843] text-[#1A1A18]'}">
+                  ${inQueue ? `Remove ${esc(mySeat.name)} from GSL` : `✋ Add ${esc(mySeat.name)} to GSL`}
+                </button>
+              ` : ''}
+              <button type="button" onclick="simBeginSpeakersList()" class="px-6 py-3 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm">
+                Start Speakers' List &rarr;
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // 5) SPEAKING STAGE (VARYING SCREENS: SPEAKER SEES PODIUM, OTHER DELEGATES SEE LISTENING + NOTES + POPP)
+      else if (sim.phase === 'SPEAKING') {
+        const spkDel = getSimDelegate(sim.currentSpeaker);
+        const isMyTurnToSpeak = spkDel?.isHuman && sim.activeViewSeat === spkDel.name;
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          ${chairQComposerHtml}
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-14 h-14 rounded-full bg-white border-2 border-[#D4A843] flex items-center justify-center text-3xl shadow-xs">
+                  ${getFlag(sim.currentSpeaker)}
+                </div>
+                <div>
+                  <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#8C6411]">${esc(sim.debateMode)} • Speaking Now</div>
+                  <div class="text-xl font-extrabold text-[#143622]">${esc(sim.currentSpeaker)} ${spkDel?.isHuman ? `(${esc(spkDel.playerName || 'Human')})` : '(AI)'}</div>
+                </div>
+              </div>
+              <div id="simLiveSpeakerTimer" class="font-mono font-extrabold text-4xl text-[#1A1A18] tabular-nums">${fmtSecs(sim.remSecs)}</div>
+            </div>
+
+            ${sim.midSpeechPopp ? `
+              <div class="p-4 rounded-2xl bg-[#D4A843]/20 border-2 border-[#D4A843] flex flex-wrap items-center justify-between gap-3">
+                <div class="text-xs font-extrabold text-[#1A1A18]">✋ ${esc(sim.midSpeechPopp.reason)}</div>
+                <button type="button" onclick="simResolveMidSpeechPopp()" class="px-4 py-1.5 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Resume Speech</button>
+              </div>
+            ` : ''}
+
+            ${spkDel?.isHuman ? (
+              isMyTurnToSpeak ? (
+                !sim.speechDelivered ? `
+                  <form onsubmit="simSubmitHumanSpeech(event)" class="space-y-3">
+                    <label class="block text-xs font-extrabold text-[#143622]">Your Podium Speech (${esc(sim.currentSpeaker)}) — Keep it fiery &amp; data-backed:</label>
+                    <textarea id="simHumanSpeechInput" rows="5" placeholder="Type your speech here with hard stats, years, laws, and direct call-outs..." class="w-full p-4 rounded-2xl bg-white border-2 border-[#143622] text-sm font-medium focus:outline-none"></textarea>
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-bold text-[#6B675E]">Chair Discretion is active. Unparliamentary conduct triggers warnings.</span>
+                      <button type="submit" class="px-6 py-3 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm">
+                        Deliver Speech &rarr;
+                      </button>
+                    </div>
+                  </form>
+                ` : `
+                  <div class="p-4 rounded-2xl bg-white border border-[#DED6C6] text-sm leading-relaxed text-[#1A1A18]">${esc(sim.currentSpeechText)}</div>
+                  <div class="p-4 rounded-2xl bg-[#EFE9DC] border border-[#DED6C6] flex flex-wrap items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#143622]">Yield your remaining ${sim.remSecs}s:</span>
+                    <div class="flex flex-wrap gap-2">
+                      <button type="button" onclick="simCompleteHumanSpeechYield('Questions')" class="px-4 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Yield to Questions</button>
+                      <button type="button" onclick="simCompleteHumanSpeechYield('Comments')" class="px-4 py-2 rounded-xl bg-[#D4A843] text-[#1A1A18] text-xs font-extrabold">Yield to Comments</button>
+                      <button type="button" onclick="simCompleteHumanSpeechYield('Chair')" class="px-4 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-extrabold">Yield to Chair</button>
+                    </div>
+                  </div>
+                `
+              ) : `
+                <div class="p-5 rounded-2xl bg-white border border-[#DED6C6] space-y-3">
+                  <div class="text-xs font-extrabold text-[#8C6411]">Waiting for ${esc(sim.currentSpeaker)} (${esc(spkDel.playerName || 'Human')}) to deliver their speech...</div>
+                  <p class="text-xs text-[#57534A]">Switch to <strong>${esc(sim.currentSpeaker)}'s</strong> desk tab above to type their podium speech, or prep your rebuttal below.</p>
+                  ${activeSeat ? `
+                    <textarea oninput="simUpdateDelegateNotes('${esc(activeSeat.name).replace(/'/g, "\\'")}', this.value)" rows="3" placeholder="Private rebuttal notes &amp; stats for ${esc(activeSeat.name)}..." class="w-full p-3 rounded-xl bg-[#FAF8F3] border border-[#DED6C6] text-xs font-medium">${esc(activeSeat.notes || '')}</textarea>
+                    <button type="button" onclick="simHumanInterruptPopp('${esc(activeSeat.name).replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-xs font-extrabold">✋ Raise Point of Personal Privilege</button>
+                  ` : ''}
+                </div>
+              `
+            ) : `
+              <div id="simAiSpeechBox" class="p-5 rounded-2xl bg-white border border-[#DED6C6] text-sm leading-relaxed text-[#1A1A18] min-h-[140px]">${esc(sim.currentSpeechDisplayed || 'Preparing fiery statement...')}</div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap gap-2">
+                  ${activeSeat ? `
+                    <button type="button" onclick="simHumanInterruptPopp('${esc(activeSeat.name).replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-xs font-extrabold">✋ Point of Personal Privilege</button>
+                  ` : ''}
+                  ${!sim.speechDelivered && sim.currentSpeechText ? `
+                    <button type="button" onclick="simSkipAiSpeechTyping()" class="px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] hover:bg-[#EAE3D2] text-xs font-bold">Finish Display</button>
+                  ` : ''}
+                </div>
+              </div>
+              ${activeSeat ? `
+                <textarea oninput="simUpdateDelegateNotes('${esc(activeSeat.name).replace(/'/g, "\\'")}', this.value)" rows="2" placeholder="Private POI / rebuttal scratchpad for ${esc(activeSeat.name)}..." class="w-full p-3 rounded-xl bg-[#FAF8F3] border border-[#DED6C6] text-xs font-medium">${esc(activeSeat.notes || '')}</textarea>
+              ` : ''}
+            `}
+          </div>
+        `;
+      }
+
+      // 6) POINTS FLOOR, CHAIR QUESTIONS & FOLLOW-UPS STAGE
+      else if (sim.phase === 'POINTS_FLOOR') {
+        const pt = sim.activePointQueue[sim.activePointIdx] || null;
+        const spkDel = getSimDelegate(sim.currentSpeaker);
+        const isHumanSpeakerScreen = spkDel?.isHuman && sim.activeViewSeat === spkDel.name;
+        const canHumanRaisePoint = activeSeat && activeSeat.name !== sim.currentSpeaker;
+
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          ${chairQComposerHtml}
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#B91C1C]">Points &amp; Questions Floor</div>
+                <h2 class="text-xl font-extrabold text-[#143622]">Following ${getFlag(sim.currentSpeaker)} ${esc(sim.currentSpeaker)}'s Speech</h2>
+              </div>
+              <button type="button" onclick="simFinishPointsAndProceed()" class="px-4 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">
+                End Points &amp; Next Speaker &rarr;
+              </button>
+            </div>
+
+            ${pt ? `
+              <div class="p-5 rounded-2xl bg-white border-2 ${pt.isChairQuestion ? 'border-[#D4A843]' : pt.overruled ? 'border-[#B91C1C]' : 'border-[#143622]'} space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${pt.isChairQuestion ? 'bg-[#D4A843] text-[#1A1A18]' : 'bg-[#143622] text-white'}">
+                      ${pt.isChairQuestion ? "CHAIR'S QUESTION" : esc(pt.type)}
+                    </span>
+                    <span class="font-extrabold text-sm text-[#1A1A18]">${esc(pt.asker)}</span>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    ${sim.chairMode === 'HUMAN' && !pt.overruled ? `<button type="button" onclick="simChairOverrulePoint('${pt.id}')" class="px-2.5 py-1 rounded-lg bg-[#B91C1C] text-white text-[10px] font-extrabold">Overrule &amp; Warn</button>` : ''}
+                    <span class="text-[11px] font-mono text-[#7D776B]">Point ${sim.activePointIdx + 1}/${sim.activePointQueue.length}</span>
+                  </div>
+                </div>
+
+                <p class="text-sm font-semibold text-[#1A1A18] ${pt.overruled ? 'line-through opacity-50' : ''}">"${esc(pt.text)}"</p>
+
+                ${pt.answer ? `
+                  <div class="p-3.5 rounded-xl bg-[#FAF8F3] border border-[#DED6C6] text-xs space-y-1">
+                    <div class="font-extrabold text-[#143622]">${esc(sim.currentSpeaker)}'s Reply:</div>
+                    <p class="text-[#1A1A18] leading-relaxed">${esc(pt.answer)}</p>
+                  </div>
+                ` : (spkDel?.isHuman && !pt.overruled ? `
+                  ${isHumanSpeakerScreen ? `
+                    <form onsubmit="simAnswerCurrentPoint(event)" class="flex gap-2">
+                      <input id="simHumanAnswerInput" type="text" placeholder="Type ${esc(sim.currentSpeaker)}'s fiery data-backed reply..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#FAF8F3] border border-[#143622] text-xs font-semibold focus:outline-none" />
+                      <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Reply</button>
+                    </form>
+                  ` : `<div class="text-xs font-bold text-[#8C6411]">Switch to ${esc(sim.currentSpeaker)}'s desk above to answer this point.</div>`}
+                ` : '')}
+
+                ${pt.followUpText ? `
+                  <div class="p-3 rounded-xl bg-[#B91C1C]/5 border border-[#B91C1C]/20 text-xs space-y-1">
+                    <div class="font-extrabold text-[#B91C1C]">Follow-Up by ${esc(pt.asker)}:</div>
+                    <p class="text-[#1A1A18]">"${esc(pt.followUpText)}"</p>
+                  </div>
+                ` : ''}
+
+                ${pt.followUpAnswer ? `
+                  <div class="p-3 rounded-xl bg-[#143622]/5 border border-[#143622]/20 text-xs space-y-1">
+                    <div class="font-extrabold text-[#143622]">Follow-Up Reply by ${esc(sim.currentSpeaker)}:</div>
+                    <p class="text-[#1A1A18]">${esc(pt.followUpAnswer)}</p>
+                  </div>
+                ` : (pt.followUpRequested && spkDel?.isHuman && isHumanSpeakerScreen ? `
+                  <form onsubmit="simAnswerFollowUp(event)" class="flex gap-2">
+                    <input id="simHumanFollowUpAnsInput" type="text" placeholder="Answer the follow-up..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F3] border border-[#143622] text-xs font-semibold" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Send Reply</button>
+                  </form>
+                ` : '')}
+
+                ${pt.isHuman && pt.answer && !pt.overruled && !pt.isChairQuestion && pt.type !== 'POPI' && sim.humanFollowUpCount < 2 && sim.activeViewSeat === pt.asker ? `
+                  <form onsubmit="simRequestHumanFollowUp(event)" class="flex gap-2 pt-1">
+                    <input id="simHumanFollowUpInput" type="text" placeholder="Press ${esc(sim.currentSpeaker)} with a follow-up (${2 - sim.humanFollowUpCount} left)..." class="flex-1 px-3.5 py-2 rounded-xl bg-[#FAF8F3] border border-[#D4A843] text-xs font-semibold" />
+                    <button type="submit" class="px-4 py-2 rounded-xl bg-[#D4A843] text-[#1A1A18] text-xs font-extrabold">Follow Up</button>
+                  </form>
+                ` : ''}
+
+                ${sim.activePointIdx + 1 < sim.activePointQueue.length ? `
+                  <div class="pt-1">
+                    <button type="button" onclick="simAdvanceNextPoint()" class="px-4 py-2 rounded-xl bg-[#EAE3D2] hover:bg-[#143622] hover:text-white text-xs font-extrabold">Next Point (${sim.activePointIdx + 2}/${sim.activePointQueue.length}) &rarr;</button>
+                  </div>
+                ` : ''}
+              </div>
+            ` : `
+              <div class="p-4 rounded-2xl bg-white border border-[#DED6C6] text-xs text-center text-[#6B675E] font-semibold">
+                No AI points raised on this speech. Human delegates can raise a point below or continue to the next speaker.
+              </div>
+            `}
+
+            ${canHumanRaisePoint ? `
+              <form onsubmit="simSubmitHumanPointToSpeaker(event)" class="p-4 rounded-2xl bg-[#EFE9DC] border border-[#DED6C6] space-y-2.5">
+                <div class="text-xs font-extrabold text-[#143622]">Raise a Point as ${esc(activeSeat.name)} to ${esc(sim.currentSpeaker)}:</div>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <select id="simHumanPointType" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">
+                    <option value="POI">Point of Info (POI)</option>
+                    <option value="POC">Clarification (POC)</option>
+                    <option value="POO">Point of Order (POO)</option>
+                    <option value="POPI">Parl. Inquiry (POPI)</option>
+                    <option value="POPP">Personal Priv. (POPP)</option>
+                  </select>
+                  <input id="simHumanPointInput" type="text" placeholder="Challenge their claim with real facts or ask for clarification..." class="sm:col-span-7 px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+                  <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">Raise</button>
+                </div>
+              </form>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // 7) MOTIONS FLOOR (MOD / UNMOD)
+      else if (sim.phase === 'MOTION_FLOOR') {
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#8C6411]">Floor Open for Motions</div>
+                <h2 class="text-xl font-extrabold text-[#143622]">Moderated &amp; Unmoderated Caucus Motions</h2>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" onclick="simSkipMotionsToGsl()" class="px-3.5 py-2 rounded-xl bg-[#EAE3D2] text-xs font-extrabold">Back to GSL</button>
+                <button type="button" onclick="simProceedToMotionsVote()" class="px-4 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Vote in Order &rarr;</button>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              ${sim.pendingMotions.map((m, idx) => `
+                <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-full bg-[#143622] text-white font-mono text-[10px] font-extrabold flex items-center justify-center">#${idx + 1}</span>
+                    <span>${getFlag(m.proposer)}</span>
+                    <span class="font-extrabold">${esc(m.proposer)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-[#D4A843]/25 text-[#8C6411] font-bold text-[10px]">${esc(m.type)}</span>
+                  </div>
+                  <div class="font-semibold text-[#57534A]">"${esc(m.topic)}" (${m.totalMins}m${m.spkSecs ? ` / ${m.spkSecs}s` : ''})</div>
+                </div>
+              `).join('')}
+            </div>
+
+            ${activeSeat || sim.chairMode === 'HUMAN' ? `
+              <form onsubmit="simSubmitHumanMotion(event)" class="p-4 rounded-2xl bg-[#EFE9DC] border border-[#DED6C6] grid grid-cols-1 sm:grid-cols-12 gap-2">
+                <select id="simHumanMotionType" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">
+                  <option value="Moderated Caucus">Moderated Caucus</option>
+                  <option value="Unmoderated Caucus">Unmoderated Caucus</option>
+                </select>
+                <input id="simHumanMotionTopic" type="text" placeholder="Sub-topic or lobbying purpose..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+                <input id="simHumanMotionMins" type="number" min="2" max="15" value="6" title="Total Minutes" class="sm:col-span-1 px-2 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-mono font-bold text-center" />
+                <input id="simHumanMotionSpk" type="number" min="30" max="120" value="60" title="Seconds per speaker" class="sm:col-span-2 px-2 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-mono font-bold text-center" />
+                <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">+ Motion</button>
+              </form>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      // 8) UNMODERATED CAUCUS LOBBYING STAGE
+      else if (sim.phase === 'UNMOD') {
+        const targets = getSimPresent().filter(d => d.name !== activeSeat?.name);
+        stage.innerHTML = `
+          ${seatHeaderBanner}
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#8C6411]">Unmoderated Caucus • Lobbying Floor</div>
+                <h2 class="text-xl font-extrabold text-[#143622]">${esc(sim.debateTopic)}</h2>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="simUnmodTimer" class="font-mono font-extrabold text-3xl text-[#143622]">${fmtSecs(sim.remSecs)}</span>
+                <button type="button" onclick="simEndUnmodCaucus()" class="px-4 py-2 rounded-xl bg-[#B91C1C] text-white text-xs font-extrabold">End Unmod</button>
+              </div>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-white border border-[#DED6C6] max-h-60 overflow-y-auto space-y-2 text-xs">
+              ${sim.unmodChat.map(m => `
+                <div class="p-2.5 rounded-xl bg-[#FAF8F3] border border-[#DED6C6]">
+                  <span class="font-mono text-[10px] text-[#7D776B] mr-1">${m.time}</span>
+                  <strong class="text-[#143622]">${esc(m.sender)}:</strong>
+                  <span class="text-[#1A1A18]"> ${esc(m.text)}</span>
+                </div>
+              `).join('')}
+            </div>
+
+            <form onsubmit="simSendUnmodMessage(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+              <select id="simUnmodTargetSelect" class="sm:col-span-3 px-2.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">
+                <option value="ALL">Entire Floor</option>
+                ${targets.map(t => `<option value="${esc(t.name)}">${esc(t.name)} (${t.isHuman ? 'Human' : 'AI'})</option>`).join('')}
+              </select>
+              <input id="simUnmodMsgInput" type="text" placeholder="Pitch clauses, build blocs, negotiate funding..." class="sm:col-span-7 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+              <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Lobby</button>
+            </form>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // =========================================================================
+    // EXPOSE ALL INLINE EVENT HANDLERS TO WINDOW (ES MODULE SCOPE BRIDGE)
+    // =========================================================================
     Object.assign(window, {
-      switchScreen, startFreshWizard, resumeSavedSession, joinSessionByCodeSubmit,
-      copyActiveSessionCode, copySessionInviteLink, syncSetupMeta, addSetupChair, removeSetupChair,
-      addSingleSetupDelegate, addBundle, autoMatchAndAdd, removeSetupDelegate, clearSetupDelegations,
-      goToRollCall, setDelegateAttendance, setAllRollCall, addSeatInRollCall, beginLiveSession,
-      toggleSidebarTopicInput, saveSidebarTopic, toggleSidebarSeatInput, addSeatInSidebar,
-      enqueueDelegate, sidebarQuickQueueSubmit, addSelectedToQueue, queueAllPresentToGsl,
-      openResetDelegateListModal, wipeGslQueueOnly, replaceEntireDelegateRoster,
-      removeQueueItem, handleCircleDragStart, handleCircleDragOver,
-      handleCircleDragLeave, handleCircleDrop, handleCircleDragEnd,
-      toggleCurrentTimer, resetCurrentTimer, adjustTimerSeconds, setStageSpeakerDuration,
-      logSpeakerYield, completeSpeakerTurn, openFloorPointsModal, renderFloorPointsAskerChips,
-      pickFloorPointAsker, selectFloorPointType, addFloorPointEntry, skipFloorPointsAndAdvance,
-      revertPointEntry, revertLastPoint, togglePointStatus, openFloorPointsLogModal,
-      toggleMotionStatus, revertMotionEntry, openDelegateDrawer, openMotionModal,
-      selectMotionTab, setMotionMins, setMotionSpk, updateMotionSpeakerCalc, submitMotion,
-      endCaucusToGsl, openLeaderboardModal, exportLeaderboardCsv, openChitsModal,
-      submitNewChit, toggleChitValidity, deleteChitEntry, openDocumentsModal, switchDocTab,
-      submitDocument, openDocVotePanel, calcDocVoteResult, openDataSavesModal,
-      saveNamedSnapshot, loadSnapshotById, deleteSnapshotById, exportSessionJson,
-      importSessionJson, wipeAllDataToFresh
+      switchScreen,
+      startFreshWizard,
+      resumeSavedSession,
+      joinSessionByCodeSubmit,
+      copyActiveSessionCode,
+      copySessionInviteLink,
+      syncSetupMeta,
+      addSetupChair,
+      removeSetupChair,
+      addSingleSetupDelegate,
+      addBundle,
+      autoMatchAndAdd,
+      removeSetupDelegate,
+      clearSetupDelegations,
+      goToRollCall,
+      setDelegateAttendance,
+      setAllRollCall,
+      addSeatInRollCall,
+      beginLiveSession,
+      toggleSidebarTopicInput,
+      saveSidebarTopic,
+      toggleSidebarSeatInput,
+      addSeatInSidebar,
+      enqueueDelegate,
+      sidebarQuickQueueSubmit,
+      queueAllPresentToGsl,
+      openResetDelegateListModal,
+      wipeGslQueueOnly,
+      replaceEntireDelegateRoster,
+      removeQueueItem,
+      handleCircleDragStart,
+      handleCircleDragOver,
+      handleCircleDragLeave,
+      handleCircleDrop,
+      handleCircleDragEnd,
+      toggleCurrentTimer,
+      resetCurrentTimer,
+      adjustTimerSeconds,
+      setStageSpeakerDuration,
+      logSpeakerYield,
+      completeSpeakerTurn,
+      openFloorPointsModal,
+      renderFloorPointsAskerChips,
+      pickFloorPointAsker,
+      selectFloorPointType,
+      addFloorPointEntry,
+      skipFloorPointsAndAdvance,
+      togglePointStatus,
+      revertPointEntry,
+      revertLastPoint,
+      openFloorPointsLogModal,
+      toggleMotionStatus,
+      revertMotionEntry,
+      openMotionModal,
+      selectMotionTab,
+      setMotionMins,
+      setMotionSpk,
+      updateMotionSpeakerCalc,
+      submitMotion,
+      endCaucusToGsl,
+      openLeaderboardModal,
+      exportLeaderboardCsv,
+      openDelegateDrawer,
+      openChitsModal,
+      submitNewChit,
+      toggleChitValidity,
+      deleteChitEntry,
+      openDocumentsModal,
+      switchDocTab,
+      submitDocument,
+      openDocVotePanel,
+      calcDocVoteResult,
+      openDataSavesModal,
+      saveNamedSnapshot,
+      loadSnapshotById,
+      deleteSnapshotById,
+      exportSessionJson,
+      importSessionJson,
+      wipeAllDataToFresh,
+      // Simulation Mode Handlers
+      openSimulationSetup,
+      exitSimulationToSetup,
+      syncSimSetupMeta,
+      setSimEntryRole,
+      addSimSingleDelegate,
+      addSimBundle,
+      simAutoAddPastedList,
+      toggleSimPortfolioHuman,
+      updateSimPlayerName,
+      removeSimSetupDelegate,
+      simSetAllPortfoliosControl,
+      simClearAllPortfolios,
+      launchSimulation,
+      simSwitchPerspective,
+      simUpdateDelegateNotes,
+      toggleSimChitPanel,
+      simSendChit,
+      simChairMarkChit,
+      simSetHumanAttendance,
+      simFinishRollCall,
+      simSubmitHumanAgendaMotion,
+      simProceedToAgendaVote,
+      simCastHumanVote,
+      simResolveActiveVote,
+      simNextAfterVote,
+      simToggleHumanGslEnroll,
+      simBeginSpeakersList,
+      simSubmitHumanSpeech,
+      simCompleteHumanSpeechYield,
+      simHumanInterruptPopp,
+      simResolveMidSpeechPopp,
+      simSkipAiSpeechTyping,
+      simSubmitHumanPointToSpeaker,
+      simAnswerCurrentPoint,
+      simRequestHumanFollowUp,
+      simAnswerFollowUp,
+      simAdvanceNextPoint,
+      simChairAskQuestionPrompt,
+      simSubmitHumanChairQuestion,
+      simChairOverrulePoint,
+      simHumanChairWarnDelegate,
+      simFinishPointsAndProceed,
+      simSubmitHumanMotion,
+      simProceedToMotionsVote,
+      simSkipMotionsToGsl,
+      simChairOpenMotionsFloor,
+      simChairReturnToGsl,
+      simChairForceNext,
+      simSendUnmodMessage,
+      simEndUnmodCaucus
     });
 
     window.onload = function () {
