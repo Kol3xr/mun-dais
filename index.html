@@ -1,0 +1,3254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GAVELLING — MUN Chair Session &amp; Dais Management</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Instrument Serif, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- PeerJS (Zero-Config Real-Time Room Sync for Netlify / GitHub Pages) -->
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            serif: ['"Instrument Serif"', 'Georgia', 'serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --bg-parchment: #F3EFE6;
+      --card-cream: #FAF8F3;
+      --border-sand: #DED6C6;
+      --forest-dark: #0D2417;
+      --forest-main: #143622;
+      --forest-hover: #1D442B;
+      --gold-accent: #D4A843;
+      --crimson-alert: #B91C1C;
+    }
+
+    body {
+      background-color: var(--bg-parchment);
+      color: #1A1A18;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      overflow-x: hidden;
+    }
+
+    .gavelling-card {
+      background-color: var(--card-cream);
+      border: 1px solid var(--border-sand);
+      border-radius: 26px;
+      box-shadow: 0 18px 40px -15px rgba(20, 54, 34, 0.08);
+    }
+
+    .forest-scroll::-webkit-scrollbar {
+      width: 5px;
+      height: 5px;
+    }
+    .forest-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.04);
+      border-radius: 9999px;
+    }
+    .forest-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 9999px;
+    }
+
+    .circle-drop-target.dragging {
+      opacity: 0.45;
+      transform: scale(0.92);
+    }
+    .circle-drop-target.drag-over {
+      transform: scale(1.12);
+      outline: 2px dashed #D4A843;
+      outline-offset: 4px;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#143622] selection:text-white">
+
+  <!-- Toast Notification Stack -->
+  <div id="toastStack" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 1: LANDING PAGE                                                  -->
+  <!-- ======================================================================= -->
+  <section id="screen-landing" class="min-h-screen flex flex-col">
+    <header class="w-full max-w-6xl mx-auto px-6 py-6 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-2xl bg-[#143622] text-[#D4A843] flex items-center justify-center shadow-md">
+          <i data-lucide="gavel" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <div class="font-extrabold tracking-tight text-lg leading-none text-[#143622]">GAVELLING</div>
+          <div class="text-[10px] font-bold uppercase tracking-widest text-[#7D776B]">Chair Dais Console</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div id="cloudStatusLanding" class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FAF8F3] border border-[#DED6C6] text-xs font-bold text-[#57534A]">
+          <span class="w-2 h-2 rounded-full bg-[#D4A843]"></span>
+          <span>Live Sync Ready</span>
+        </div>
+        <button type="button" onclick="openDataSavesModal()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold text-[#1A1A18] transition-colors flex items-center gap-1.5">
+          <i data-lucide="database" class="w-3.5 h-3.5 text-[#143622]"></i>
+          <span>Data &amp; Saves</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 py-8 lg:py-14 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Hero -->
+      <div class="lg:col-span-6 space-y-6">
+        <h1 class="text-5xl sm:text-6xl font-extrabold tracking-tight text-[#1A1A18] leading-[1.05]">
+          MUN done <span class="font-serif italic font-normal text-[#B57E18]">right.</span>
+        </h1>
+        <p class="text-lg text-[#57534A] font-medium max-w-md leading-relaxed">
+          Roll Call, Draggable Speaker Queues, Floor Points with Revert &amp; Invalidate, Valid/Invalid Chits, and Live Co-Chair Sync. All in one Session.
+        </p>
+
+        <div class="space-y-3 max-w-sm pt-2">
+          <button type="button" onclick="startFreshWizard()" class="w-full py-4 px-6 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-base shadow-lg shadow-[#143622]/20 transition-all flex items-center justify-center gap-2">
+            <span>Start committee</span>
+            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </button>
+
+          <button id="landingResumeBtn" type="button" onclick="resumeSavedSession()" class="hidden w-full py-3.5 px-5 rounded-2xl bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-[#143622] font-extrabold text-sm transition-all flex items-center justify-center gap-2">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span id="landingResumeText">Resume Saved Session</span>
+          </button>
+
+          <form onsubmit="joinSessionByCodeSubmit(event)" class="flex items-center p-1.5 rounded-2xl bg-white border border-[#DED6C6] shadow-xs">
+            <input id="landingJoinCodeInput" type="text" maxlength="6" placeholder="Session code (e.g. BNYR2V)" class="flex-1 px-3 py-2.5 bg-transparent text-sm font-mono font-bold uppercase tracking-widest text-[#1A1A18] placeholder:font-sans placeholder:tracking-normal placeholder:font-medium placeholder:text-[#9E998E] focus:outline-none" />
+            <button id="landingJoinBtn" type="submit" class="px-5 py-2.5 rounded-xl bg-[#EAE3D2] hover:bg-[#143622] hover:text-white text-[#1A1A18] font-extrabold text-sm transition-colors">
+              Join
+            </button>
+          </form>
+          <p class="text-xs text-[#7D776B] font-medium">Free, no account needed. Auto-saves locally &amp; syncs live across co-chairs.</p>
+        </div>
+      </div>
+
+      <!-- Right Preview Mockup -->
+      <div class="lg:col-span-6">
+        <div class="gavelling-card p-3 sm:p-4 bg-[#143622] border-[#0D2417] text-white shadow-2xl">
+          <div class="rounded-2xl overflow-hidden bg-[#F3EFE6] text-[#1A1A18] grid grid-cols-12 min-h-[340px]">
+            <div class="col-span-4 bg-[#143622] text-white p-3.5 flex flex-col gap-2.5">
+              <div class="flex items-center justify-between">
+                <div>
+                  <div class="font-extrabold text-sm">UNSC</div>
+                  <div class="text-[10px] text-white/60">Live Dais Preview</div>
+                </div>
+                <span class="px-2 py-0.5 rounded-full bg-[#D4A843]/20 text-[#D4A843] font-mono text-[9px] font-bold">LIVE</span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 text-center pt-1">
+                <div class="bg-[#0D2417] rounded-lg py-1.5">
+                  <div class="text-[8px] text-white/50 uppercase">Pres</div>
+                  <div class="font-mono font-bold text-xs text-[#D4A843]">15</div>
+                </div>
+                <div class="bg-[#0D2417] rounded-lg py-1.5">
+                  <div class="text-[8px] text-white/50 uppercase">2/3</div>
+                  <div class="font-mono font-bold text-xs">10</div>
+                </div>
+                <div class="bg-[#0D2417] rounded-lg py-1.5">
+                  <div class="text-[8px] text-white/50 uppercase">1/2+1</div>
+                  <div class="font-mono font-bold text-xs">8</div>
+                </div>
+              </div>
+              <div class="space-y-1.5 pt-1 text-[11px] font-bold">
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#1D442B] border border-[#D4A843]/50 flex items-center gap-2">
+                  <span>🇨🇳</span><span class="truncate">China</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#0D2417] flex items-center gap-2">
+                  <span>🇫🇷</span><span class="truncate">France</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#0D2417] flex items-center gap-2">
+                  <span>🇮🇳</span><span class="truncate">India</span>
+                </div>
+                <div class="px-2.5 py-1.5 rounded-xl bg-[#0D2417] flex items-center gap-2">
+                  <span>🇬🇧</span><span class="truncate">United Kingdom</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-span-8 p-5 flex flex-col items-center justify-center text-center gap-3">
+              <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#6B675E]">General Speakers' List</div>
+              <div class="flex items-center gap-2">
+                <span class="w-8 h-8 rounded-full bg-[#143622] ring-2 ring-[#D4A843] flex items-center justify-center text-base">🇨🇳</span>
+                <span class="w-8 h-8 rounded-full bg-white border border-[#DED6C6] flex items-center justify-center text-base">🇫🇷</span>
+                <span class="w-8 h-8 rounded-full bg-white border border-[#DED6C6] flex items-center justify-center text-base">🇮🇳</span>
+                <span class="w-8 h-8 rounded-full bg-white border border-[#DED6C6] flex items-center justify-center text-base">🇬🇧</span>
+              </div>
+              <div class="w-16 h-16 rounded-full bg-white border-2 border-[#DED6C6] shadow-sm flex items-center justify-center text-4xl mt-1">🇨🇳</div>
+              <div>
+                <div class="font-extrabold text-lg">China</div>
+                <div class="font-mono font-extrabold text-4xl tracking-tight text-[#1A1A18]">1:30</div>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-[#DED6C6] overflow-hidden max-w-[200px]">
+                <div class="h-full w-3/4 bg-[#D4A843] rounded-full"></div>
+              </div>
+              <div class="flex items-center gap-2 pt-1">
+                <span class="px-5 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Start</span>
+                <span class="px-4 py-2 rounded-xl bg-[#EAE3D2] text-[#1A1A18] text-xs font-extrabold">Next &rarr;</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 2: COMMITTEE SETUP WIZARD                                        -->
+  <!-- ======================================================================= -->
+  <section id="screen-setup" class="hidden min-h-screen flex flex-col">
+    <header class="w-full max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <button type="button" onclick="switchScreen('landing')" class="px-3 py-1.5 rounded-full bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5">
+          <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+          <span>BACK</span>
+        </button>
+        <div class="font-extrabold text-base text-[#143622] flex items-center gap-1.5">
+          <i data-lucide="gavel" class="w-4 h-4 text-[#D4A843]"></i>
+          <span>GAVELLING</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="copyActiveSessionCode()" class="px-3.5 py-1.5 rounded-full bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-mono font-extrabold text-[#143622] flex items-center gap-1.5" title="Click to copy Room Code">
+          <i data-lucide="radio" class="w-3.5 h-3.5 text-[#D4A843]"></i>
+          <span>Room: <span class="js-room-code">------</span></span>
+        </button>
+        <button type="button" onclick="openDataSavesModal()" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold text-[#1A1A18]">
+          Data &amp; Saves
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 w-full max-w-6xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+      <!-- Left Card: Committee & Delegations Input -->
+      <div class="lg:col-span-7 gavelling-card p-6 space-y-6">
+        <div class="space-y-4">
+          <div class="flex items-center gap-2.5">
+            <span class="w-6 h-6 rounded-full bg-[#143622] text-white text-xs font-extrabold flex items-center justify-center">1</span>
+            <h2 class="font-extrabold text-base text-[#1A1A18]">Committee</h2>
+          </div>
+
+          <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-white border border-[#DED6C6]">
+            <div class="w-12 h-12 rounded-full bg-[#143622]/10 text-[#143622] flex items-center justify-center shrink-0">
+              <i data-lucide="globe-2" class="w-6 h-6"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="setupPreviewCommittee" class="font-extrabold text-xl text-[#1A1A18] truncate">Untitled committee</div>
+              <div class="text-xs text-[#7D776B] truncate">Topic: <span id="setupPreviewTopic" class="font-semibold text-[#57534A]">Your topic appears here</span></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1.5">Committee Name</label>
+              <input id="setupCommitteeInput" type="text" oninput="syncSetupMeta()" placeholder="e.g. Human Rights Council or Lok Sabha" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1.5">Topic / Agenda</label>
+              <input id="setupTopicInput" type="text" oninput="syncSetupMeta()" placeholder="e.g. The right to education" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1.5">Chairs (Optional)</label>
+            <form onsubmit="addSetupChair(event)" class="flex gap-2">
+              <input id="setupChairInput" type="text" placeholder="Chair name..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[#EAE3D2] hover:bg-[#143622] hover:text-white text-xs font-extrabold transition-colors">+ Add</button>
+            </form>
+            <div id="setupChairsList" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+        </div>
+
+        <hr class="border-[#DED6C6]" />
+
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-6 h-6 rounded-full bg-[#143622] text-white text-xs font-extrabold flex items-center justify-center">2</span>
+              <h2 class="font-extrabold text-base text-[#1A1A18]">Delegations</h2>
+            </div>
+          </div>
+
+          <form onsubmit="addSingleSetupDelegate(event)" class="flex gap-2">
+            <input id="setupSingleDelegateInput" type="text" placeholder="Type a country, MP, or any custom portfolio..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+            <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold transition-colors">+ Add</button>
+          </form>
+
+          <!-- Quick Bundles -->
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="addBundle('P5')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🌐 P5 <span class="text-[#7D776B]">+5</span></button>
+            <button type="button" onclick="addBundle('G7')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🏛️ G7 <span class="text-[#7D776B]">+7</span></button>
+            <button type="button" onclick="addBundle('BRICS+')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🌍 BRICS+ <span class="text-[#7D776B]">+10</span></button>
+            <button type="button" onclick="addBundle('UNSC')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🇺🇳 UNSC <span class="text-[#7D776B]">+15</span></button>
+            <button type="button" onclick="addBundle('G20')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🤝 G20 <span class="text-[#7D776B]">+19</span></button>
+            <button type="button" onclick="addBundle('ASEAN')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🌏 ASEAN <span class="text-[#7D776B]">+10</span></button>
+            <button type="button" onclick="addBundle('LOK_SABHA')" class="px-3 py-1.5 rounded-full bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold">🇮🇳 Lok Sabha Sample <span class="text-[#7D776B]">+12</span></button>
+          </div>
+
+          <!-- Paste a List -->
+          <div>
+            <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E] mb-1.5">Paste a List (one per line or comma-separated)</label>
+            <div class="relative">
+              <textarea id="setupPasteTextarea" rows="4" placeholder="France&#10;Germany&#10;Brazil, India...&#10;Observer Delegation" class="w-full p-3.5 rounded-2xl bg-white border border-[#DED6C6] text-sm font-medium focus:outline-none focus:border-[#143622] resize-none"></textarea>
+              <button type="button" onclick="autoMatchAndAdd()" class="mt-2 sm:mt-0 sm:absolute sm:bottom-3 sm:right-3 px-4 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5 text-[#D4A843]"></i>
+                <span>AUTO-MATCH &amp; ADD</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Card: Delegations Roster & Start Button -->
+      <div class="lg:col-span-5 gavelling-card p-6 flex flex-col justify-between gap-4">
+        <div class="flex items-center justify-between">
+          <div class="flex items-baseline gap-2">
+            <span id="setupDelegationCount" class="font-mono font-extrabold text-3xl text-[#143622]">0</span>
+            <span class="text-sm font-bold text-[#6B675E]">delegations</span>
+          </div>
+          <button type="button" onclick="clearSetupDelegations()" class="text-xs font-bold text-[#B91C1C] hover:underline">Clear all</button>
+        </div>
+
+        <div id="setupRosterList" class="flex-1 min-h-[300px] max-h-[460px] overflow-y-auto p-3 rounded-2xl bg-[#EFE9DC] border border-[#DED6C6]">
+        </div>
+
+        <button id="setupStartSessionBtn" type="button" onclick="goToRollCall()" disabled class="w-full py-4 px-5 rounded-2xl bg-[#EAE3D2] text-[#7D776B] font-extrabold text-sm transition-all cursor-not-allowed">
+          Start session — Add a name &amp; delegates
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 3: ROLL CALL & QUORUM VERIFICATION                               -->
+  <!-- ======================================================================= -->
+  <section id="screen-rollcall" class="hidden min-h-screen flex flex-col">
+    <header class="w-full max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+      <button type="button" onclick="switchScreen('setup')" class="px-3.5 py-1.5 rounded-full bg-[#FAF8F3] hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5">
+        <i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>
+        <span>BACK TO SETUP</span>
+      </button>
+      <div class="text-xs font-extrabold uppercase tracking-widest text-[#6B675E]">Roll Call &amp; Quorum Verification</div>
+      <button type="button" onclick="openDataSavesModal()" class="px-3.5 py-1.5 rounded-full bg-white border border-[#DED6C6] text-xs font-bold text-[#143622]">
+        Saved
+      </button>
+    </header>
+
+    <main class="flex-1 w-full max-w-5xl mx-auto px-6 pb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <!-- Left Co-Chair Join Card -->
+      <div class="lg:col-span-4 gavelling-card p-6 text-center space-y-4">
+        <div class="text-[10px] font-extrabold uppercase tracking-widest text-[#6B675E]">Co-Chair Live Sync</div>
+        <div class="font-mono font-extrabold text-4xl tracking-widest text-[#143622] js-room-code">------</div>
+        <p class="text-xs text-[#57534A] leading-relaxed">
+          Share this 6-character code or invite link so co-chairs can join on their devices and sync live.
+        </p>
+        <div class="space-y-2 pt-1">
+          <button type="button" onclick="copyActiveSessionCode()" class="w-full py-2.5 px-4 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold transition-colors">
+            Copy Session Code
+          </button>
+          <button type="button" onclick="copySessionInviteLink()" class="w-full py-2.5 px-4 rounded-xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[#1A1A18] text-xs font-extrabold transition-colors">
+            Copy Invite Link
+          </button>
+        </div>
+        <div id="rcCloudSyncBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFE9DC] text-[11px] font-bold text-[#143622]">
+          <span class="w-2 h-2 rounded-full bg-[#143622] animate-pulse"></span>
+          <span>Live Sync</span>
+        </div>
+      </div>
+
+      <!-- Center Deep Forest Green Roll Call Card -->
+      <div class="lg:col-span-8 rounded-[28px] bg-[#143622] text-white p-6 shadow-2xl space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 id="rcTitle" class="font-extrabold text-2xl tracking-tight text-white">Committee</h2>
+            <div class="text-xs text-[#D4A843] font-semibold mt-0.5">Topic: <span id="rcTopic" class="text-white/80">Agenda</span></div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <div class="px-3 py-1.5 rounded-xl bg-[#0D2417] text-center min-w-[60px]">
+              <div class="text-[9px] uppercase font-bold text-white/60">Present</div>
+              <div id="rcPresentVal" class="font-mono font-extrabold text-base text-[#D4A843]">0</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-[#0D2417] text-center min-w-[60px]">
+              <div class="text-[9px] uppercase font-bold text-white/60">2/3</div>
+              <div id="rcSpecialVal" class="font-mono font-extrabold text-base text-white">0</div>
+            </div>
+            <div class="px-3 py-1.5 rounded-xl bg-[#0D2417] text-center min-w-[60px]">
+              <div class="text-[9px] uppercase font-bold text-white/60">1/2+1</div>
+              <div id="rcSimpleVal" class="font-mono font-extrabold text-base text-white">0</div>
+            </div>
+          </div>
+        </div>
+
+        <form onsubmit="addSeatInRollCall(event)" class="flex gap-2">
+          <input id="rcQuickSeatInput" type="text" placeholder="+ Add a seat quickly..." class="flex-1 px-4 py-2.5 rounded-xl bg-[#0D2417] border border-white/15 text-sm text-white placeholder:text-white/40 focus:outline-none focus:border-[#D4A843]" />
+          <button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1D442B] hover:bg-[#D4A843] hover:text-[#1A1A18] text-xs font-extrabold transition-colors">Add Seat</button>
+        </form>
+
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" onclick="setAllRollCall('A')" class="py-2.5 rounded-xl bg-[#B91C1C]/25 hover:bg-[#B91C1C] border border-[#B91C1C]/40 text-xs font-extrabold tracking-wider uppercase transition-colors">CLEAR ALL</button>
+          <button type="button" onclick="setAllRollCall('P')" class="py-2.5 rounded-xl bg-[#2E6B4A]/40 hover:bg-[#2E6B4A] border border-white/15 text-xs font-extrabold tracking-wider uppercase transition-colors">ALL PRESENT</button>
+          <button type="button" onclick="setAllRollCall('PV')" class="py-2.5 rounded-xl bg-[#D4A843]/25 hover:bg-[#D4A843] hover:text-[#1A1A18] border border-[#D4A843]/40 text-xs font-extrabold tracking-wider uppercase transition-colors">ALL P+V</button>
+        </div>
+
+        <div id="rcDelegateRows" class="space-y-2 max-h-[380px] overflow-y-auto forest-scroll pr-1"></div>
+
+        <button id="rcBeginBtn" type="button" onclick="beginLiveSession()" disabled class="w-full py-4 px-5 rounded-2xl bg-[#9E998E] text-[#1A1A18] font-extrabold text-xs tracking-wider uppercase transition-all cursor-not-allowed">
+          MARK AT LEAST 1 DELEGATE PRESENT
+        </button>
+      </div>
+    </main>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- SCREEN 4: LIVE SESSION WORKSPACE (GAVELLING SPLIT-PANE DAIS)            -->
+  <!-- ======================================================================= -->
+  <section id="screen-session" class="hidden min-h-screen flex flex-col lg:flex-row p-3 gap-3">
+    <!-- Left Dark Forest Sidebar -->
+    <aside class="w-full lg:w-[300px] xl:w-[320px] shrink-0 rounded-[26px] bg-[#143622] text-white p-4 flex flex-col gap-3 shadow-xl lg:h-[calc(100vh-24px)] lg:sticky lg:top-3">
+      <div class="flex items-start justify-between gap-2">
+        <div class="min-w-0">
+          <h2 id="sbCommitteeName" class="font-extrabold text-lg leading-tight truncate">Committee</h2>
+          <div class="flex items-center gap-1.5 mt-0.5">
+            <span id="sbTopicText" class="text-[11px] text-[#D4A843] font-semibold truncate">Agenda</span>
+            <button type="button" onclick="toggleSidebarTopicInput()" class="text-white/50 hover:text-white" title="Edit Topic">
+              <i data-lucide="pencil" class="w-3 h-3"></i>
+            </button>
+          </div>
+        </div>
+        <button type="button" onclick="switchScreen('landing')" class="p-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white/80" title="Home">
+          <i data-lucide="home" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <form id="sbTopicEditForm" onsubmit="saveSidebarTopic(event)" class="hidden flex gap-1.5">
+        <input id="sbTopicEditInput" type="text" class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#0D2417] border border-white/20 text-xs text-white focus:outline-none" />
+        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#D4A843] text-[#1A1A18] text-[10px] font-extrabold">Save</button>
+      </form>
+
+      <!-- Majority Counters -->
+      <div class="grid grid-cols-4 gap-1.5 items-center">
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">Pres</div>
+          <div id="sbPresentVal" class="font-mono font-extrabold text-sm text-[#D4A843]">0</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">2/3</div>
+          <div id="sbSpecialVal" class="font-mono font-extrabold text-sm">0</div>
+        </div>
+        <div class="py-1.5 px-1 rounded-xl bg-[#0D2417] text-center">
+          <div class="text-[8px] uppercase font-bold text-white/50">1/2+1</div>
+          <div id="sbSimpleVal" class="font-mono font-extrabold text-sm">0</div>
+        </div>
+        <button type="button" onclick="toggleSidebarSeatInput()" class="h-full py-1.5 px-1 rounded-xl bg-[#1D442B] hover:bg-[#D4A843] hover:text-[#1A1A18] text-[10px] font-extrabold transition-colors">
+          + Seat
+        </button>
+      </div>
+
+      <form id="sbSeatAddForm" onsubmit="addSeatInSidebar(event)" class="hidden flex gap-1.5">
+        <input id="sbSeatAddInput" type="text" placeholder="Delegate name..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-[#0D2417] border border-white/20 text-xs text-white focus:outline-none" />
+        <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-[#D4A843] text-[#1A1A18] text-[10px] font-extrabold">Add</button>
+      </form>
+
+      <!-- Scrollable Roster -->
+      <div id="sbDelegateList" class="flex-1 overflow-y-auto forest-scroll space-y-1.5 pr-1 min-h-[220px]"></div>
+
+      <!-- Bottom Quick Queue -->
+      <form onsubmit="sidebarQuickQueueSubmit(event)" class="flex gap-1.5 pt-2 border-t border-white/10">
+        <input id="sbQuickQueueInput" type="text" placeholder="Type name to queue..." class="flex-1 px-3 py-2 rounded-xl bg-[#0D2417] border border-white/15 text-xs text-white placeholder:text-white/40 focus:outline-none focus:border-[#D4A843]" />
+        <button type="submit" class="px-3 py-2 rounded-xl bg-[#D4A843] text-[#1A1A18] text-xs font-extrabold">Queue</button>
+      </form>
+    </aside>
+
+    <!-- Right Main Stage -->
+    <div class="flex-1 flex flex-col gap-3 min-w-0">
+      <!-- Top Gavelling Navigation Bar -->
+      <header class="gavelling-card px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="switchScreen('rollcall')" class="px-3 py-1.5 rounded-xl hover:bg-[#EAE3D2] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-[#143622]"></i>
+            <span>Roll Call</span>
+          </button>
+          <button type="button" onclick="openMotionModal()" class="px-3 py-1.5 rounded-xl hover:bg-[#EAE3D2] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="gavel" class="w-3.5 h-3.5 text-[#143622]"></i>
+            <span>Motions</span>
+          </button>
+          <button type="button" onclick="openDocumentsModal()" class="px-3 py-1.5 rounded-xl hover:bg-[#EAE3D2] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="file-text" class="w-3.5 h-3.5 text-[#143622]"></i>
+            <span>Documents</span>
+            <span id="topDocBadge" class="px-1.5 py-0.5 rounded-full bg-[#EAE3D2] text-[10px] font-mono">0</span>
+          </button>
+          <button type="button" onclick="openChitsModal()" class="px-3 py-1.5 rounded-xl hover:bg-[#EAE3D2] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="message-square" class="w-3.5 h-3.5 text-[#143622]"></i>
+            <span>Chits</span>
+            <span id="topChitBadge" class="px-1.5 py-0.5 rounded-full bg-[#EAE3D2] text-[10px] font-mono">0</span>
+          </button>
+          <button type="button" onclick="openFloorPointsLogModal()" class="px-3 py-1.5 rounded-xl hover:bg-[#EAE3D2] text-xs font-extrabold text-[#1A1A18] flex items-center gap-1.5 transition-colors">
+            <i data-lucide="list-checks" class="w-3.5 h-3.5 text-[#143622]"></i>
+            <span>Points Audit</span>
+            <span id="topPointsBadge" class="px-1.5 py-0.5 rounded-full bg-[#143622] text-white text-[10px] font-mono">0</span>
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- GSL-Only Controls (Automatically Hidden During Mod Caucuses / Unmods) -->
+          <div id="gslOnlyTopControls" class="flex items-center gap-1.5">
+            <button type="button" onclick="queueAllPresentToGsl()" class="px-3 py-1.5 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold transition-colors">
+              Queue All
+            </button>
+            <button type="button" onclick="openResetDelegateListModal()" class="px-3 py-1.5 rounded-xl bg-[#B91C1C]/10 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-xs font-extrabold transition-colors">
+              Reset List
+            </button>
+          </div>
+
+          <button type="button" onclick="openLeaderboardModal()" class="p-2 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-[#1A1A18] transition-colors" title="Leaderboard &amp; Scoring">
+            <i data-lucide="trophy" class="w-4 h-4"></i>
+          </button>
+
+          <button type="button" onclick="copyActiveSessionCode()" class="px-3 py-1.5 rounded-xl bg-[#143622] text-white text-xs font-mono font-bold flex items-center gap-1.5" title="Click to copy Room Code">
+            <span class="w-2 h-2 rounded-full bg-[#D4A843] animate-pulse"></span>
+            <span id="liveSyncText" class="font-sans text-[11px] font-bold">Live</span>
+            <span class="js-room-code text-[#D4A843]">------</span>
+          </button>
+
+          <button type="button" onclick="openDataSavesModal()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold text-[#1A1A18]">
+            Backup
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage Canvas -->
+      <main class="flex-1 gavelling-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+        <!-- Stage Header + Draggable Delegate Round -->
+        <div class="text-center space-y-4">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span id="stageModeBadge" class="px-3 py-1 rounded-full bg-[#143622]/10 text-[#143622] text-xs font-extrabold uppercase tracking-wider">GSL</span>
+            <span id="stageProposerWrap" class="hidden items-center gap-1 text-xs font-bold text-[#57534A]">
+              <span>&bull; Raised by</span>
+              <span id="stageProposerFlag"></span>
+              <span id="stageProposerName" class="text-[#1A1A18]"></span>
+            </span>
+            <button id="endCaucusBtn" type="button" onclick="endCaucusToGsl()" class="hidden px-3 py-1 rounded-full bg-[#B91C1C] hover:bg-[#991B1B] text-white text-xs font-extrabold transition-colors">
+              End Caucus
+            </button>
+          </div>
+
+          <h1 id="stageTitle" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1A1A18]">General Speakers' List</h1>
+
+          <!-- Draggable Circular Speaker Queue -->
+          <div class="pt-2">
+            <div id="stageCircleQueue" class="flex flex-wrap items-center justify-center gap-3 min-h-[72px]"></div>
+            <div id="stageQueueMoreCount" class="text-[11px] font-bold text-[#7D776B] mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Spotlight Active Speaker + Timer -->
+        <div class="flex flex-col items-center justify-center text-center gap-4 py-2">
+          <div id="spotlightFlag" class="w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-white border-4 border-[#DED6C6] shadow-md flex items-center justify-center text-5xl sm:text-6xl">
+            🌐
+          </div>
+
+          <div>
+            <div id="spotlightSpeakerName" class="text-2xl sm:text-3xl font-extrabold text-[#1A1A18]">No Speaker Selected</div>
+            <div id="spotlightSpeakerStatus" class="text-xs font-bold uppercase tracking-widest text-[#8C6411] mt-0.5">Add a delegate to begin</div>
+          </div>
+
+          <div id="spotlightTimerDisplay" class="font-mono font-extrabold text-6xl sm:text-7xl tracking-tight text-[#1A1A18] tabular-nums leading-none">
+            1:30
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="w-full max-w-md h-2 rounded-full bg-[#DED6C6] overflow-hidden">
+            <div id="spotlightProgressBar" class="h-full bg-[#D4A843] rounded-full transition-all duration-300" style="width: 100%"></div>
+          </div>
+
+          <!-- Primary Transport Controls -->
+          <div class="flex flex-wrap items-center justify-center gap-2.5 pt-2">
+            <button type="button" onclick="resetCurrentTimer()" class="p-3 rounded-2xl bg-[#EAE3D2] hover:bg-[#DED6C6] text-[#1A1A18] transition-colors" title="Reset Timer">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            </button>
+
+            <button id="spotlightStartBtn" type="button" onclick="toggleCurrentTimer()" class="min-w-[145px] py-3 px-6 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-colors">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              <span>Start</span>
+            </button>
+
+            <button type="button" onclick="completeSpeakerTurn()" class="min-w-[130px] py-3 px-5 rounded-2xl bg-[#EAE3D2] hover:bg-[#143622] hover:text-white text-[#1A1A18] font-extrabold text-sm flex items-center justify-center gap-2 transition-colors">
+              <span>Next</span>
+              <i data-lucide="skip-forward" class="w-4 h-4"></i>
+            </button>
+
+            <button type="button" onclick="openFloorPointsModal(false)" class="py-3 px-4 rounded-2xl bg-[#D4A843]/20 hover:bg-[#D4A843] text-[#1A1A18] font-extrabold text-sm flex items-center gap-1.5 transition-colors">
+              <i data-lucide="hand" class="w-4 h-4"></i>
+              <span>Points</span>
+            </button>
+
+            <button type="button" onclick="adjustTimerSeconds(15)" class="py-3 px-3.5 rounded-2xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-mono font-extrabold text-[#1A1A18]">
+              +15s
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Bar: GSL Yields & Quick Duration Presets -->
+        <div class="pt-4 border-t border-[#DED6C6] flex flex-wrap items-center justify-between gap-3">
+          <div id="gslYieldBar" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#7D776B] mr-1">Yield:</span>
+            <button type="button" onclick="logSpeakerYield('Chair')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">To Chair</button>
+            <button type="button" onclick="logSpeakerYield('Questions')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">To Questions</button>
+            <button type="button" onclick="logSpeakerYield('Comments')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">To Comments</button>
+            <button type="button" onclick="logSpeakerYield('Another Delegate')" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-[11px] font-bold">To Delegate</button>
+          </div>
+
+          <div class="flex items-center gap-1.5 ml-auto">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#7D776B]">Time:</span>
+            <button type="button" onclick="setStageSpeakerDuration(45)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#143622] hover:text-white border border-[#DED6C6] text-[11px] font-mono font-bold">45s</button>
+            <button type="button" onclick="setStageSpeakerDuration(60)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#143622] hover:text-white border border-[#DED6C6] text-[11px] font-mono font-bold">60s</button>
+            <button type="button" onclick="setStageSpeakerDuration(90)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#143622] hover:text-white border border-[#DED6C6] text-[11px] font-mono font-bold">90s</button>
+            <button type="button" onclick="setStageSpeakerDuration(120)" class="px-2.5 py-1 rounded-lg bg-white hover:bg-[#143622] hover:text-white border border-[#DED6C6] text-[11px] font-mono font-bold">120s</button>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 1: FLOOR POINTS PROMPT (AUTO-APPEARS AFTER SPEECHES)              -->
+  <!-- ======================================================================= -->
+  <div id="floorPointsModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-xl p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <h3 class="font-extrabold text-xl text-[#143622]">Floor Points</h3>
+          <p id="fpContextBanner" class="text-xs font-bold text-[#6B675E] mt-0.5">Select who raised a point</p>
+        </div>
+        <button type="button" onclick="skipFloorPointsAndAdvance()" class="px-4 py-2 rounded-xl bg-[#EAE3D2] hover:bg-[#143622] hover:text-white text-xs font-extrabold transition-colors">
+          Skip &rarr;
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Who raised a point?</label>
+        <input id="fpAskerSearch" type="text" oninput="renderFloorPointsAskerChips()" placeholder="Search or type delegate name..." class="w-full px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+        <div id="fpAskerChips" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-1"></div>
+      </div>
+
+      <div class="space-y-2">
+        <label class="block text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Point Type</label>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+          <button type="button" data-ptype="POI" onclick="selectFloorPointType('POI')" class="fp-type-btn py-2.5 px-3 rounded-xl bg-[#143622] text-white border border-[#143622] text-xs font-extrabold">Point of Info (4p)</button>
+          <button type="button" data-ptype="POO" onclick="selectFloorPointType('POO')" class="fp-type-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Point of Order (3.5p)</button>
+          <button type="button" data-ptype="POC" onclick="selectFloorPointType('POC')" class="fp-type-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Clarification (3p)</button>
+          <button type="button" data-ptype="POPI" onclick="selectFloorPointType('POPI')" class="fp-type-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Parl. Inquiry (1.5p)</button>
+          <button type="button" data-ptype="POPP" onclick="selectFloorPointType('POPP')" class="fp-type-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Personal Priv. (0.5p)</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="fpNoteInput" type="text" placeholder="Optional brief note (e.g. asked about border data)..." class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold focus:outline-none focus:border-[#143622]" />
+        <button type="button" onclick="addFloorPointEntry()" class="px-5 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">
+          + Log Point
+        </button>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Logged for this turn</div>
+        <div id="fpSessionPointsList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
+      </div>
+
+      <button type="button" onclick="skipFloorPointsAndAdvance()" class="w-full py-3.5 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm">
+        Done &amp; Continue &rarr;
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 2: FLOOR POINTS & MOTIONS AUDIT (REVERT + INVALIDATE)             -->
+  <!-- ======================================================================= -->
+  <div id="floorPointsLogModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-2xl p-6 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-xl text-[#143622]">Points &amp; Motions Audit</h3>
+          <p class="text-xs text-[#6B675E]">Invalidate (0 pts) or Revert (remove) any entry at any time.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="revertLastPoint()" class="px-3 py-1.5 rounded-xl bg-[#B91C1C]/10 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-xs font-extrabold transition-colors">
+            Revert Last Point
+          </button>
+          <button type="button" onclick="document.getElementById('floorPointsLogModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2] text-[#1A1A18]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-y-auto space-y-5 pr-1">
+        <div class="space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Floor Points</div>
+          <div id="floorPointsFullList" class="space-y-2"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Motions Raised</div>
+          <div id="motionsAuditList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 3: RAISE A MOTION                                                 -->
+  <!-- ======================================================================= -->
+  <div id="motionModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <form onsubmit="submitMotion(event)" class="gavelling-card w-full max-w-xl p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-2xl tracking-tight text-[#143622]">RAISE A MOTION</h3>
+        <button type="button" onclick="document.getElementById('motionModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" data-mtype="Moderated Caucus" onclick="selectMotionTab('Moderated Caucus')" class="motion-tab-btn py-2.5 px-3 rounded-xl bg-[#143622] text-white border border-[#143622] text-xs font-extrabold">Moderated Caucus</button>
+        <button type="button" data-mtype="Unmoderated Caucus" onclick="selectMotionTab('Unmoderated Caucus')" class="motion-tab-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Unmoderated Caucus</button>
+        <button type="button" data-mtype="Tour de Table" onclick="selectMotionTab('Tour de Table')" class="motion-tab-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Tour de Table</button>
+        <button type="button" data-mtype="Presidential Address" onclick="selectMotionTab('Presidential Address')" class="motion-tab-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Presidential Address</button>
+        <button type="button" data-mtype="Custom Motion" onclick="selectMotionTab('Custom Motion')" class="motion-tab-btn py-2.5 px-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold">Custom</button>
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-[#1A1A18] mb-1">Topic *</label>
+        <input id="motionTopicInput" type="text" required placeholder="e.g. Humanitarian response in conflict zones" class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+      </div>
+
+      <div>
+        <label class="block text-xs font-extrabold text-[#143622] mb-1">Proposed by</label>
+        <input id="motionProposerInput" list="motionDelegateDatalist" type="text" placeholder="Type delegate name..." class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-[#DED6C6] text-sm font-semibold focus:outline-none focus:border-[#143622]" />
+        <datalist id="motionDelegateDatalist"></datalist>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-[#6B675E]">Total time</label>
+          <div class="flex items-center gap-2">
+            <input id="motionMinInput" type="number" min="0" value="10" oninput="updateMotionSpeakerCalc()" class="w-20 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] font-mono font-bold text-sm" />
+            <span class="text-xs font-bold text-[#6B675E]">min</span>
+            <input id="motionSecInput" type="number" min="0" max="59" value="0" oninput="updateMotionSpeakerCalc()" class="w-20 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] font-mono font-bold text-sm" />
+            <span class="text-xs font-bold text-[#6B675E]">sec</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="setMotionMins(5)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">5m</button>
+            <button type="button" onclick="setMotionMins(10)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">10m</button>
+            <button type="button" onclick="setMotionMins(15)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">15m</button>
+            <button type="button" onclick="setMotionMins(20)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">20m</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <label class="block text-xs font-bold text-[#6B675E]">/ delegate</label>
+          <div class="flex items-center gap-2">
+            <input id="motionSpkSecInput" type="number" min="5" value="60" oninput="updateMotionSpeakerCalc()" class="w-24 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] font-mono font-bold text-sm" />
+            <span class="text-xs font-bold text-[#6B675E]">sec</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            <button type="button" onclick="setMotionSpk(30)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">30s</button>
+            <button type="button" onclick="setMotionSpk(45)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">45s</button>
+            <button type="button" onclick="setMotionSpk(60)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">60s</button>
+            <button type="button" onclick="setMotionSpk(90)" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[11px] font-bold">90s</button>
+          </div>
+          <div class="text-xs font-bold text-[#143622]"><span id="motionCalcSpeakers" class="font-mono font-extrabold">10</span> delegates can speak</div>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm tracking-wide uppercase">
+        RAISE MOTION &rarr;
+      </button>
+    </form>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 4: CHITS MODERATION (VALID VS INVALID SPLIT)                      -->
+  <!-- ======================================================================= -->
+  <div id="chitsModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-3xl p-6 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-xl text-[#143622]">Chits Desk (Valid vs. Invalid)</h3>
+          <p class="text-xs text-[#6B675E]">Log chits raised to Dais or passed between delegates and mark validity.</p>
+        </div>
+        <button type="button" onclick="document.getElementById('chitsModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="submitNewChit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <select id="chitSenderSelect" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold"></select>
+        <select id="chitRecipientSelect" class="sm:col-span-3 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-bold"></select>
+        <input id="chitContentInput" type="text" required placeholder="Chit summary / POI / note..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+        <button type="submit" class="sm:col-span-2 py-2 rounded-xl bg-[#143622] hover:bg-[#1D442B] text-white text-xs font-extrabold">+ Log</button>
+      </form>
+
+      <div class="flex-1 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+        <div class="p-3.5 rounded-2xl bg-[#143622]/5 border border-[#143622]/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#143622]">Valid Chits</span>
+            <span id="validChitsCount" class="px-2 py-0.5 rounded-full bg-[#143622] text-white font-mono text-[10px] font-bold">0</span>
+          </div>
+          <div id="validChitsList" class="space-y-2"></div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-[#B91C1C]/5 border border-[#B91C1C]/20 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-[#B91C1C]">Invalid Chits</span>
+            <span id="invalidChitsCount" class="px-2 py-0.5 rounded-full bg-[#B91C1C] text-white font-mono text-[10px] font-bold">0</span>
+          </div>
+          <div id="invalidChitsList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 5: DOCUMENTS & VOTING                                             -->
+  <!-- ======================================================================= -->
+  <div id="documentsModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-xl p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-xl text-[#143622]">Documents</h3>
+        <button type="button" onclick="document.getElementById('documentsModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-[#EAE3D2]">
+        <button type="button" data-dtype="Working Paper" onclick="switchDocTab('Working Paper')" class="doc-tab-btn py-2 px-4 rounded-xl bg-white text-[#1A1A18] font-extrabold text-xs">Working Papers</button>
+        <button type="button" data-dtype="Draft Resolution" onclick="switchDocTab('Draft Resolution')" class="doc-tab-btn py-2 px-4 rounded-xl text-[#6B675E] font-bold text-xs">Draft Resolutions</button>
+      </div>
+
+      <form onsubmit="submitDocument(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+        <input id="docTitleInput" type="text" required placeholder="Document title..." class="sm:col-span-5 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+        <input id="docSponsorsInput" type="text" placeholder="Sponsors..." class="sm:col-span-4 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+        <button type="submit" class="sm:col-span-3 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">+ Submit</button>
+      </form>
+
+      <div id="documentsList" class="space-y-2"></div>
+
+      <div id="docVotePanel" class="hidden p-4 rounded-2xl bg-white border border-[#D4A843] space-y-3">
+        <div class="flex items-center justify-between">
+          <div id="docVoteTitle" class="font-extrabold text-sm text-[#143622]">Voting</div>
+          <div id="docVoteReqText" class="text-[11px] font-mono text-[#6B675E]"></div>
+        </div>
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div>
+            <label class="block text-[10px] font-bold text-[#143622]">YES</label>
+            <input id="voteYesInput" type="number" min="0" value="0" oninput="calcDocVoteResult()" class="w-full px-2 py-1.5 rounded-xl border border-[#DED6C6] font-mono font-extrabold text-center" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#B91C1C]">NO</label>
+            <input id="voteNoInput" type="number" min="0" value="0" oninput="calcDocVoteResult()" class="w-full px-2 py-1.5 rounded-xl border border-[#DED6C6] font-mono font-extrabold text-center" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#6B675E]">ABSTAIN</label>
+            <input id="voteAbstainInput" type="number" min="0" value="0" oninput="calcDocVoteResult()" class="w-full px-2 py-1.5 rounded-xl border border-[#DED6C6] font-mono font-extrabold text-center" />
+          </div>
+        </div>
+        <div id="docVoteVerdict" class="text-center font-extrabold text-sm py-2 rounded-xl bg-[#EAE3D2]"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 6: LEADERBOARD                                                    -->
+  <!-- ======================================================================= -->
+  <div id="leaderboardModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-4xl p-6 space-y-4 max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-extrabold text-xl text-[#143622]">Delegate Leaderboard</h3>
+          <p class="text-xs text-[#6B675E]">Weighted scoring across Speeches, Motions, Valid Points &amp; Valid Chits.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="exportLeaderboardCsv()" class="px-3.5 py-1.5 rounded-xl bg-[#143622] text-white text-xs font-extrabold">
+            Export CSV
+          </button>
+          <button type="button" onclick="document.getElementById('leaderboardModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex-1 overflow-auto rounded-2xl border border-[#DED6C6] bg-white">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-[#EFE9DC] text-[#57534A] uppercase text-[10px] font-extrabold">
+            <tr>
+              <th class="py-2.5 px-3">Rank</th>
+              <th class="py-2.5 px-3">Delegate</th>
+              <th class="py-2.5 px-3 text-center">Speeches</th>
+              <th class="py-2.5 px-3 text-center">Motions</th>
+              <th class="py-2.5 px-3 text-center">Valid Pts</th>
+              <th class="py-2.5 px-3 text-center">Invalid Pts</th>
+              <th class="py-2.5 px-3 text-center">Valid Chits</th>
+              <th class="py-2.5 px-3 text-center">Invalid Chits</th>
+              <th class="py-2.5 px-3 text-right">Score</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardTableBody" class="divide-y divide-[#EFE9DC]"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 7: DELEGATE PROFILE DRAWER                                        -->
+  <!-- ======================================================================= -->
+  <div id="delegateDrawerModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="drawerTitle" class="font-extrabold text-xl text-[#143622]">Delegate</h3>
+        <button type="button" onclick="document.getElementById('delegateDrawerModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawerStatsGrid" class="grid grid-cols-2 gap-2.5"></div>
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Activity History</div>
+        <div id="drawerHistoryList" class="space-y-1.5 max-h-52 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 8: RESET DELEGATE LIST (GSL ONLY)                                 -->
+  <!-- ======================================================================= -->
+  <div id="resetDelegateListModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-lg p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-xl text-[#143622]">Reset Delegate List (GSL)</h3>
+        <button type="button" onclick="document.getElementById('resetDelegateListModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <button type="button" onclick="wipeGslQueueOnly()" class="w-full py-3 px-4 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-[#1A1A18] font-extrabold text-xs">
+        Clear GSL Speaker Queue Only (Keep Roster)
+      </button>
+
+      <div class="space-y-2 pt-2 border-t border-[#DED6C6]">
+        <label class="block text-xs font-extrabold text-[#B91C1C]">Or Replace Entire Committee Roster</label>
+        <textarea id="resetRosterTextarea" rows="4" placeholder="Paste new delegate names (one per line or comma-separated)..." class="w-full p-3 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold"></textarea>
+        <button type="button" onclick="replaceEntireDelegateRoster()" class="w-full py-3 rounded-xl bg-[#B91C1C] hover:bg-[#991B1B] text-white font-extrabold text-xs">
+          Replace Entire Roster
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL 9: DATA & SAVES (SNAPSHOTS + JSON IMPORT/EXPORT)                  -->
+  <!-- ======================================================================= -->
+  <div id="dataSavesModal" class="hidden fixed inset-0 z-50 bg-[#0D2417]/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="gavelling-card w-full max-w-lg p-6 space-y-4 max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-xl text-[#143622]">Data &amp; Saved Sessions</h3>
+        <button type="button" onclick="document.getElementById('dataSavesModal').classList.add('hidden')" class="p-1.5 rounded-xl hover:bg-[#EAE3D2]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveNamedSnapshot(event)" class="flex gap-2">
+        <input id="snapshotNameInput" type="text" placeholder="Snapshot label (e.g. Day 1 Session 2)..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs font-semibold" />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#143622] text-white text-xs font-extrabold">Save</button>
+      </form>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" onclick="exportSessionJson()" class="py-2.5 rounded-xl bg-[#EAE3D2] hover:bg-[#D4A843] text-xs font-extrabold text-[#1A1A18]">
+          Export JSON
+        </button>
+        <label class="py-2.5 rounded-xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-extrabold text-[#1A1A18] text-center cursor-pointer">
+          Import JSON
+          <input type="file" accept=".json" onchange="importSessionJson(event)" class="hidden" />
+        </label>
+      </div>
+
+      <div class="space-y-1.5">
+        <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6B675E]">Saved Snapshots</div>
+        <div id="snapshotsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+      </div>
+
+      <button type="button" onclick="wipeAllDataToFresh()" class="w-full py-2.5 rounded-xl bg-[#B91C1C]/10 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white text-xs font-extrabold transition-colors">
+        Wipe Active Session &amp; Reset
+      </button>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- JAVASCRIPT ENGINE (DUAL-ENGINE LIVE SYNC: FIRESTORE + PEERJS WEBRTC)    -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    const STORAGE_KEY = 'gavelling_chair_session_active_v9';
+    const SNAPSHOTS_KEY = 'gavelling_chair_snapshots_v9';
+    const CLIENT_ID = 'client_' + Math.random().toString(36).slice(2, 10);
+    const PEER_PREFIX = 'gavelling-mun-v9-';
+
+    const POINT_META = {
+      POI:  { label: 'Point of Information', short: 'POI', pts: 4.0 },
+      POO:  { label: 'Point of Order', short: 'POO', pts: 3.5 },
+      POC:  { label: 'Point of Clarification', short: 'POC', pts: 3.0 },
+      POPI: { label: 'Point of Parliamentary Inquiry', short: 'POPI', pts: 1.5 },
+      POPP: { label: 'Point of Personal Privilege', short: 'POPP', pts: 0.5 }
+    };
+
+    const BUNDLES = {
+      P5: ['China', 'France', 'Russia', 'United Kingdom', 'United States'],
+      G7: ['Canada', 'France', 'Germany', 'Italy', 'Japan', 'United Kingdom', 'United States'],
+      'BRICS+': ['Brazil', 'Russia', 'India', 'China', 'South Africa', 'Egypt', 'Ethiopia', 'Iran', 'United Arab Emirates', 'Indonesia'],
+      UNSC: ['China', 'France', 'Russia', 'United Kingdom', 'United States', 'Algeria', 'Denmark', 'Greece', 'Guyana', 'Pakistan', 'Panama', 'South Korea', 'Sierra Leone', 'Slovenia', 'Somalia'],
+      G20: ['Argentina', 'Australia', 'Brazil', 'Canada', 'China', 'France', 'Germany', 'India', 'Indonesia', 'Italy', 'Japan', 'Mexico', 'Russia', 'Saudi Arabia', 'South Africa', 'South Korea', 'Turkey', 'United Kingdom', 'United States'],
+      ASEAN: ['Brunei', 'Cambodia', 'Indonesia', 'Laos', 'Malaysia', 'Myanmar', 'Philippines', 'Singapore', 'Thailand', 'Vietnam'],
+      LOK_SABHA: ['Narendra Modi', 'Rahul Gandhi', 'Amit Shah', 'Supriya Sule', 'Abhishek Banerjee', 'Shashi Tharoor', 'Asaduddin Owaisi', 'Akhilesh Yadav', 'Nirmala Sitharaman', 'Mahua Moitra', 'Kanimozhi', 'Gaurav Gogoi']
+    };
+
+    const FLAG_MAP = {
+      china: '🇨🇳', france: '🇫🇷', russia: '🇷🇺', 'united kingdom': '🇬🇧', uk: '🇬🇧',
+      'united states': '🇺🇸', usa: '🇺🇸', india: '🇮🇳', germany: '🇩🇪', japan: '🇯🇵',
+      canada: '🇨🇦', italy: '🇮🇹', brazil: '🇧🇷', 'south africa': '🇿🇦', australia: '🇦🇺',
+      egypt: '🇪🇬', ethiopia: '🇪🇹', iran: '🇮🇷', 'united arab emirates': '🇦🇪', uae: '🇦🇪',
+      indonesia: '🇮🇩', argentina: '🇦🇷', mexico: '🇲🇽', 'saudi arabia': '🇸🇦',
+      'south korea': '🇰🇷', turkey: '🇹🇷', algeria: '🇩🇿', denmark: '🇩🇰', greece: '🇬🇷',
+      guyana: '🇬🇾', pakistan: '🇵🇰', panama: '🇵🇦', 'sierra leone': '🇸🇱', slovenia: '🇸🇮',
+      somalia: '🇸🇴', brunei: '🇧🇳', cambodia: '🇰🇭', laos: '🇱🇦', malaysia: '🇲🇾',
+      myanmar: '🇲🇲', philippines: '🇵🇭', singapore: '🇸🇬', thailand: '🇹🇭', vietnam: '🇻🇳',
+      colombia: '🇨🇴', bahrain: '🇧🇭', 'dr congo': '🇨🇩', spain: '🇪🇸', ukraine: '🇺🇦',
+      israel: '🇮🇱', palestine: '🇵🇸', nigeria: '🇳🇬', kenya: '🇰🇪', qatar: '🇶🇦'
+    };
+
+    function generateRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function createCleanState() {
+      return {
+        screen: 'landing',
+        sessionCode: generateRoomCode(),
+        sessionActive: false,
+        committeeName: '',
+        topic: '',
+        chairs: [],
+        delegations: [],
+        mode: 'GSL',
+        modeTitle: "General Speakers' List",
+        modeProposer: '',
+        speakerQueue: [],
+        speakerTotalSecs: 90,
+        speakerRemSecs: 90,
+        pointsLog: [],
+        motionsLog: [],
+        chitsLog: [],
+        documents: [],
+        activeDocTab: 'Working Paper',
+        pendingSpeechContext: null
+      };
+    }
+
+    function loadInitialState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          return { ...createCleanState(), ...JSON.parse(raw) };
+        }
+      } catch (e) {}
+      return createCleanState();
+    }
+
+    let state = loadInitialState();
+    let timerId = null;
+    let draggedIndex = null;
+    let selectedFloorAsker = '';
+    let selectedFloorPointType = 'POI';
+    let selectedMotionType = 'Moderated Caucus';
+
+    // Dual-Engine Sync State
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'gavelling-mun-live';
+    let db = null;
+    let auth = null;
+    let firebaseReady = false;
+    let activeUnsubscribe = null;
+    let subscribedCode = null;
+    let isApplyingRemote = false;
+
+    let peerInstance = null;
+    let peerMode = null;
+    let peerRoomCode = null;
+    let hostConnections = [];
+    let clientConnection = null;
+    let initSyncPromise = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function esc(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getFlag(name) {
+      const key = String(name || '').trim().toLowerCase();
+      return FLAG_MAP[key] || '🏛️';
+    }
+
+    function nowClock() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function fmtSecs(total) {
+      const s = Math.max(0, Math.floor(total));
+      const mins = Math.floor(s / 60);
+      const rem = s % 60;
+      return `${mins}:${rem < 10 ? '0' : ''}${rem}`;
+    }
+
+    function toast(msg, tone = 'forest') {
+      const stack = document.getElementById('toastStack');
+      if (!stack) return;
+      const colors = {
+        forest: 'bg-[#143622] text-white border-[#0D2417]',
+        gold: 'bg-[#D4A843] text-[#1A1A18] border-[#B57E18]',
+        crimson: 'bg-[#B91C1C] text-white border-[#991B1B]'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-extrabold transition-all ${colors[tone] || colors.forest}`;
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(6px)';
+        setTimeout(() => el.remove(), 220);
+      }, 3000);
+    }
+
+    function syncRoomCodeBadges() {
+      document.querySelectorAll('.js-room-code').forEach(el => {
+        el.textContent = state.sessionCode || '------';
+      });
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      pushStateToCloud();
+    }
+
+    function switchScreen(name, skipSave = false) {
+      state.screen = name;
+      ['landing', 'setup', 'rollcall', 'session'].forEach(sc => {
+        const el = document.getElementById(`screen-${sc}`);
+        if (el) el.classList.toggle('hidden', sc !== name);
+      });
+
+      if (name === 'landing') {
+        const resumeBtn = document.getElementById('landingResumeBtn');
+        const resumeTxt = document.getElementById('landingResumeText');
+        if (resumeBtn) {
+          const hasSaved = Boolean(state.committeeName || state.delegations.length > 0);
+          resumeBtn.classList.toggle('hidden', !hasSaved);
+          if (hasSaved && resumeTxt) {
+            resumeTxt.textContent = `Resume: ${state.committeeName || 'Untitled'} (${state.delegations.length} seats)`;
+          }
+        }
+      } else if (name === 'setup') {
+        renderSetup();
+      } else if (name === 'rollcall') {
+        renderRollCall();
+      } else if (name === 'session') {
+        renderSession();
+      }
+
+      syncRoomCodeBadges();
+      if (!skipSave) saveState();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function resumeSavedSession() {
+      if (state.sessionActive) {
+        switchScreen('session');
+      } else if (state.delegations.length > 0) {
+        switchScreen('rollcall');
+      } else {
+        switchScreen('setup');
+      }
+      if (!firebaseReady && peerMode !== 'client') {
+        startPeerHost(state.sessionCode);
+      }
+    }
+
+    function copyActiveSessionCode() {
+      const code = state.sessionCode || '';
+      if (!code) return;
+      navigator.clipboard?.writeText(code).catch(() => {});
+      toast(`Copied session code: ${code}`, 'forest');
+    }
+
+    function copySessionInviteLink() {
+      const code = state.sessionCode || '';
+      if (!code) return;
+      const base = window.location.href.split('?')[0];
+      const link = `${base}?code=${code}`;
+      navigator.clipboard?.writeText(link).catch(() => {});
+      toast('Copied live invite link!', 'forest');
+    }
+
+    function joinSessionByCodeSubmit(e) {
+      e.preventDefault();
+      const inp = document.getElementById('landingJoinCodeInput');
+      joinSessionByCode(inp ? inp.value : '', false);
+    }
+
+    // =========================================================================
+    // PEERJS + FIRESTORE DUAL-ENGINE LIVE SYNC
+    // =========================================================================
+    function destroyPeer() {
+      try {
+        hostConnections.forEach(c => { try { c.close(); } catch (e) {} });
+        hostConnections = [];
+        if (clientConnection) {
+          try { clientConnection.close(); } catch (e) {}
+          clientConnection = null;
+        }
+        if (peerInstance) {
+          try { peerInstance.destroy(); } catch (e) {}
+          peerInstance = null;
+        }
+      } catch (e) {}
+      peerMode = null;
+      peerRoomCode = null;
+    }
+
+    function applyRemotePayload(payload, code, shouldAutoNavigate = false) {
+      if (!payload) return;
+      isApplyingRemote = true;
+      try {
+        const prevScreen = state.screen;
+        state = { ...createCleanState(), ...payload, sessionCode: code };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+        const targetScreen = state.sessionActive
+          ? 'session'
+          : (state.screen === 'rollcall' ? 'rollcall' : 'setup');
+
+        if (shouldAutoNavigate || prevScreen === 'landing') {
+          switchScreen(targetScreen, true);
+        } else if (state.screen === 'setup') {
+          renderSetup();
+        } else if (state.screen === 'rollcall') {
+          renderRollCall();
+        } else if (state.screen === 'session') {
+          renderSession();
+        }
+        syncRoomCodeBadges();
+      } finally {
+        isApplyingRemote = false;
+      }
+    }
+
+    function startPeerHost(code) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode || typeof window.Peer === 'undefined') {
+        updateCloudStatusUI(false, 'Local Cache');
+        return;
+      }
+      if (peerMode === 'host' && peerRoomCode === cleanCode && peerInstance && !peerInstance.destroyed) {
+        return;
+      }
+
+      destroyPeer();
+      peerMode = 'host';
+      peerRoomCode = cleanCode;
+      updateCloudStatusUI(false, 'Opening Room...');
+
+      const peerId = PEER_PREFIX + cleanCode.toLowerCase();
+      const peer = new window.Peer(peerId, { debug: 0 });
+      peerInstance = peer;
+
+      peer.on('open', () => {
+        if (peerInstance !== peer) return;
+        updateCloudStatusUI(true, 'Live • Host');
+      });
+
+      peer.on('connection', (conn) => {
+        hostConnections.push(conn);
+
+        conn.on('open', () => {
+          updateCloudStatusUI(true, `Live • ${hostConnections.length} joined`);
+          try {
+            conn.send({
+              type: 'SYNC_STATE',
+              senderId: CLIENT_ID,
+              payload: JSON.parse(JSON.stringify(state))
+            });
+          } catch (e) {}
+          toast('A co-chair joined your live room!', 'forest');
+        });
+
+        conn.on('data', (msg) => {
+          if (!msg || typeof msg !== 'object') return;
+          if (msg.type === 'REQUEST_STATE') {
+            try {
+              conn.send({
+                type: 'SYNC_STATE',
+                senderId: CLIENT_ID,
+                payload: JSON.parse(JSON.stringify(state))
+              });
+            } catch (e) {}
+            return;
+          }
+          if (msg.type === 'SYNC_STATE' && msg.payload && msg.senderId !== CLIENT_ID) {
+            applyRemotePayload(msg.payload, cleanCode, false);
+            hostConnections.forEach(other => {
+              if (other !== conn && other.open) {
+                try { other.send(msg); } catch (e) {}
+              }
+            });
+          }
+        });
+
+        conn.on('close', () => {
+          hostConnections = hostConnections.filter(c => c !== conn);
+          updateCloudStatusUI(true, hostConnections.length > 0 ? `Live • ${hostConnections.length} joined` : 'Live • Host');
+        });
+
+        conn.on('error', () => {
+          hostConnections = hostConnections.filter(c => c !== conn);
+          updateCloudStatusUI(true, hostConnections.length > 0 ? `Live • ${hostConnections.length} joined` : 'Live • Host');
+        });
+      });
+
+      peer.on('error', (err) => {
+        if (peerInstance !== peer) return;
+        if (err && err.type === 'unavailable-id') {
+          joinPeerRoom(cleanCode, true);
+        } else {
+          updateCloudStatusUI(false, 'Local Cache');
+        }
+      });
+    }
+
+    function joinPeerRoom(rawCode, silentIfMissing = false) {
+      return new Promise((resolve) => {
+        const cleanCode = (rawCode || '').trim().toUpperCase();
+        if (typeof window.Peer === 'undefined') {
+          if (!silentIfMissing) toast('Live room library failed to load. Check internet connection.', 'crimson');
+          resolve(false);
+          return;
+        }
+
+        destroyPeer();
+        peerMode = 'client';
+        peerRoomCode = cleanCode;
+        updateCloudStatusUI(false, `Joining ${cleanCode}...`);
+
+        const peer = new window.Peer({ debug: 0 });
+        peerInstance = peer;
+        let settled = false;
+        let firstSyncDone = false;
+
+        const finish = (ok, errMsg) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          if (!ok) {
+            destroyPeer();
+            updateCloudStatusUI(false, 'Ready');
+            if (!silentIfMissing && errMsg) toast(errMsg, 'crimson');
+          }
+          resolve(ok);
+        };
+
+        const timeoutId = setTimeout(() => {
+          finish(false, `Could not reach room ${cleanCode}. Make sure the Host Chair has it open.`);
+        }, 9000);
+
+        peer.on('open', () => {
+          if (peerInstance !== peer) return;
+          const targetId = PEER_PREFIX + cleanCode.toLowerCase();
+          const conn = peer.connect(targetId, { reliable: true });
+          clientConnection = conn;
+
+          conn.on('open', () => {
+            try {
+              conn.send({ type: 'REQUEST_STATE', senderId: CLIENT_ID });
+            } catch (e) {}
+          });
+
+          conn.on('data', (msg) => {
+            if (!msg || msg.type !== 'SYNC_STATE' || !msg.payload) return;
+            if (msg.senderId === CLIENT_ID) return;
+
+            clearInterval(timerId);
+            timerId = null;
+            applyRemotePayload(msg.payload, cleanCode, !firstSyncDone);
+
+            if (!firstSyncDone) {
+              firstSyncDone = true;
+              updateCloudStatusUI(true, `Co-Chair • ${cleanCode}`);
+              toast(`Joined live room ${cleanCode}!`, 'forest');
+              finish(true);
+            }
+          });
+
+          conn.on('close', () => {
+            if (!firstSyncDone) {
+              finish(false, `Room ${cleanCode} closed before sync completed.`);
+            } else {
+              updateCloudStatusUI(false, 'Host Disconnected');
+              toast('Disconnected from Host Chair.', 'gold');
+            }
+          });
+
+          conn.on('error', () => {
+            finish(false, `Connection error joining room ${cleanCode}.`);
+          });
+        });
+
+        peer.on('error', (err) => {
+          if (peerInstance !== peer) return;
+          if (err && err.type === 'peer-unavailable') {
+            finish(false, `Room "${cleanCode}" not found. Make sure the Host Chair has the session open.`);
+          } else {
+            finish(false, `Could not connect to room ${cleanCode}.`);
+          }
+        });
+      });
+    }
+
+    async function initFirebase() {
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = typeof __firebase_config === 'string'
+            ? JSON.parse(__firebase_config)
+            : __firebase_config;
+
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          firebaseReady = true;
+          updateCloudStatusUI(true, 'Synced • Live');
+        }
+      } catch (err) {
+        console.warn('Firestore unavailable, using PeerJS live rooms:', err);
+        firebaseReady = false;
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlCode = (params.get('code') || '').trim().toUpperCase();
+
+      if (urlCode.length === 6) {
+        await joinSessionByCode(urlCode, false);
+      } else if (state.sessionCode) {
+        if (firebaseReady) {
+          subscribeToRoom(state.sessionCode, !state.committeeName && state.delegations.length === 0);
+          if (state.committeeName || state.delegations.length > 0) {
+            await pushStateToCloud();
+          }
+        } else if (state.screen !== 'landing' || state.committeeName || state.delegations.length > 0) {
+          startPeerHost(state.sessionCode);
+        } else {
+          updateCloudStatusUI(true, 'Live Sync Ready');
+        }
+      }
+    }
+
+    function updateCloudStatusUI(online, label) {
+      const landingEl = document.getElementById('cloudStatusLanding');
+      if (landingEl) {
+        landingEl.innerHTML = online
+          ? `<span class="w-2 h-2 rounded-full bg-[#143622] animate-pulse"></span><span class="text-[#143622]">${esc(label)}</span>`
+          : `<span class="w-2 h-2 rounded-full bg-[#D4A843]"></span><span>${esc(label)}</span>`;
+      }
+      const rcBadge = document.getElementById('rcCloudSyncBadge');
+      if (rcBadge) {
+        rcBadge.innerHTML = online
+          ? `<span class="w-2 h-2 rounded-full bg-[#143622] animate-pulse"></span><span>${esc(label)}</span>`
+          : `<span class="w-2 h-2 rounded-full bg-[#D4A843]"></span><span>${esc(label)}</span>`;
+      }
+      const syncText = document.getElementById('liveSyncText');
+      if (syncText) syncText.textContent = label || (online ? 'Synced' : 'Local');
+    }
+
+    function getSessionDocRef(code) {
+      return doc(db, 'artifacts', appId, 'public', 'data', 'sessions', code.toUpperCase());
+    }
+
+    function subscribeToRoom(code, pullInitialIfExists = false) {
+      const cleanCode = (code || '').trim().toUpperCase();
+      if (!cleanCode) return;
+
+      if (!firebaseReady || !db) {
+        if (peerMode !== 'client' || peerRoomCode !== cleanCode) {
+          startPeerHost(cleanCode);
+        }
+        return;
+      }
+
+      if (subscribedCode === cleanCode && activeUnsubscribe) return;
+
+      if (activeUnsubscribe) {
+        activeUnsubscribe();
+        activeUnsubscribe = null;
+      }
+      subscribedCode = cleanCode;
+
+      const ref = getSessionDocRef(cleanCode);
+      activeUnsubscribe = onSnapshot(ref, (snap) => {
+        if (!snap.exists()) return;
+        const remote = snap.data();
+        if (!remote || !remote.payload) return;
+        if (remote.updatedBy === CLIENT_ID && !pullInitialIfExists) return;
+        applyRemotePayload(remote.payload, cleanCode, false);
+      }, (err) => {
+        console.warn('Firestore snapshot listener warning:', err);
+      });
+    }
+
+    async function pushStateToCloud() {
+      if (isApplyingRemote) return;
+      const code = (state.sessionCode || '').trim().toUpperCase();
+      if (!code) return;
+
+      if (firebaseReady && db && auth && auth.currentUser) {
+        try {
+          await setDoc(getSessionDocRef(code), {
+            code,
+            updatedBy: CLIENT_ID,
+            updatedAt: Date.now(),
+            payload: JSON.parse(JSON.stringify(state))
+          });
+        } catch (err) {
+          console.warn('Cloud push error:', err);
+        }
+      }
+
+      const msg = {
+        type: 'SYNC_STATE',
+        senderId: CLIENT_ID,
+        payload: JSON.parse(JSON.stringify(state))
+      };
+
+      if (peerMode === 'host' && hostConnections.length > 0) {
+        hostConnections.forEach(conn => {
+          if (conn.open) {
+            try { conn.send(msg); } catch (e) {}
+          }
+        });
+      } else if (peerMode === 'client' && clientConnection && clientConnection.open) {
+        try { clientConnection.send(msg); } catch (e) {}
+      }
+    }
+
+    async function joinSessionByCode(rawCode, silentIfMissing = false) {
+      const code = (rawCode || '').trim().toUpperCase();
+      if (code.length !== 6) {
+        toast('Enter a valid 6-character session code.', 'gold');
+        return;
+      }
+
+      const joinBtn = document.getElementById('landingJoinBtn');
+      const prevLabel = joinBtn ? joinBtn.textContent : 'Join';
+      if (joinBtn) {
+        joinBtn.disabled = true;
+        joinBtn.textContent = 'Joining...';
+      }
+
+      try {
+        if (initSyncPromise) {
+          await initSyncPromise;
+        }
+
+        if (firebaseReady && db) {
+          const snap = await getDoc(getSessionDocRef(code));
+          if (snap.exists() && snap.data().payload) {
+            clearInterval(timerId);
+            timerId = null;
+            applyRemotePayload(snap.data().payload, code, true);
+            subscribeToRoom(code, false);
+            toast(`Joined live room ${code}!`, 'forest');
+            return;
+          }
+        }
+
+        await joinPeerRoom(code, silentIfMissing);
+      } catch (err) {
+        console.warn('Join room error:', err);
+        if (!silentIfMissing) toast('Could not join session code.', 'crimson');
+      } finally {
+        if (joinBtn) {
+          joinBtn.disabled = false;
+          joinBtn.textContent = prevLabel;
+        }
+      }
+    }
+
+    // =========================================================================
+    // COMMITTEE SETUP WIZARD
+    // =========================================================================
+    function startFreshWizard() {
+      if (state.sessionActive && state.committeeName) {
+        saveSnapshotRecord(`Auto-Backup: ${state.committeeName}`);
+      }
+      clearInterval(timerId);
+      timerId = null;
+      destroyPeer();
+      state = createCleanState();
+      subscribeToRoom(state.sessionCode, false);
+      switchScreen('setup');
+    }
+
+    function syncSetupMeta() {
+      state.committeeName = (document.getElementById('setupCommitteeInput')?.value || '').trim();
+      state.topic = (document.getElementById('setupTopicInput')?.value || '').trim();
+      updateSetupHeaderPreview();
+      saveState();
+    }
+
+    function updateSetupHeaderPreview() {
+      const prevC = document.getElementById('setupPreviewCommittee');
+      const prevT = document.getElementById('setupPreviewTopic');
+      const cntEl = document.getElementById('setupDelegationCount');
+      const startBtn = document.getElementById('setupStartSessionBtn');
+
+      if (prevC) prevC.textContent = state.committeeName || 'Untitled committee';
+      if (prevT) prevT.textContent = state.topic || 'Your topic appears here';
+      if (cntEl) cntEl.textContent = state.delegations.length;
+
+      if (startBtn) {
+        const ready = Boolean(state.committeeName.trim() && state.delegations.length > 0);
+        startBtn.disabled = !ready;
+        if (ready) {
+          startBtn.className = 'w-full py-4 px-5 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm transition-all cursor-pointer shadow-lg';
+          startBtn.innerHTML = `Start session (${state.delegations.length} seats) &rarr;`;
+        } else {
+          startBtn.className = 'w-full py-4 px-5 rounded-2xl bg-[#EAE3D2] text-[#7D776B] font-extrabold text-sm transition-all cursor-not-allowed';
+          startBtn.textContent = 'Start session — Add a name & delegates';
+        }
+      }
+    }
+
+    function addSetupChair(e) {
+      e.preventDefault();
+      const inp = document.getElementById('setupChairInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      state.chairs.push(val);
+      inp.value = '';
+      saveState();
+      renderSetupChairs();
+    }
+
+    function removeSetupChair(idx) {
+      state.chairs.splice(idx, 1);
+      saveState();
+      renderSetupChairs();
+    }
+
+    function renderSetupChairs() {
+      const box = document.getElementById('setupChairsList');
+      if (!box) return;
+      box.innerHTML = state.chairs.map((c, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#EAE3D2] text-[#1A1A18] text-xs font-bold">
+          <span>${esc(c)}</span>
+          <button type="button" onclick="removeSetupChair(${idx})" class="text-[#7D776B] hover:text-[#B91C1C]">&times;</button>
+        </span>
+      `).join('');
+    }
+
+    function addDelegateByName(rawName) {
+      const clean = rawName.trim();
+      if (!clean) return false;
+      const exists = state.delegations.some(d => d.name.toLowerCase() === clean.toLowerCase());
+      if (exists) return false;
+      state.delegations.push({
+        id: 'del_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        name: clean,
+        attendance: 'A',
+        speeches: 0,
+        yields: []
+      });
+      return true;
+    }
+
+    function addSingleSetupDelegate(e) {
+      e.preventDefault();
+      const inp = document.getElementById('setupSingleDelegateInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (addDelegateByName(val)) {
+        inp.value = '';
+        saveState();
+        renderSetup();
+        toast(`Added ${val}`, 'forest');
+      } else {
+        toast(`${val} is already on the roster.`, 'gold');
+      }
+    }
+
+    function addBundle(key) {
+      const list = BUNDLES[key] || [];
+      let added = 0;
+      list.forEach(name => {
+        if (addDelegateByName(name)) added++;
+      });
+      saveState();
+      renderSetup();
+      toast(`Added ${added} seats from ${key}.`, 'forest');
+    }
+
+    function autoMatchAndAdd() {
+      const ta = document.getElementById('setupPasteTextarea');
+      const raw = ta ? ta.value : '';
+      if (!raw.trim()) {
+        toast('Paste delegate names first.', 'gold');
+        return;
+      }
+      const tokens = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      let added = 0;
+      tokens.forEach(tok => {
+        if (addDelegateByName(tok)) added++;
+      });
+      ta.value = '';
+      saveState();
+      renderSetup();
+      toast(`Auto-matched & added ${added} delegates.`, 'forest');
+    }
+
+    function removeSetupDelegate(id) {
+      state.delegations = state.delegations.filter(d => d.id !== id);
+      saveState();
+      renderSetup();
+    }
+
+    function clearSetupDelegations() {
+      state.delegations = [];
+      saveState();
+      renderSetup();
+      toast('Cleared all seats.', 'crimson');
+    }
+
+    function renderSetup() {
+      const cInp = document.getElementById('setupCommitteeInput');
+      const tInp = document.getElementById('setupTopicInput');
+      if (cInp) cInp.value = state.committeeName;
+      if (tInp) tInp.value = state.topic;
+      renderSetupChairs();
+      updateSetupHeaderPreview();
+
+      const box = document.getElementById('setupRosterList');
+      if (!box) return;
+      if (state.delegations.length === 0) {
+        box.innerHTML = `
+          <div class="h-full flex flex-col items-center justify-center text-center py-12 px-4">
+            <div class="w-11 h-11 rounded-full bg-[#DED6C6]/70 text-[#6B675E] flex items-center justify-center mb-3">
+              <i data-lucide="globe" class="w-5 h-5"></i>
+            </div>
+            <div class="text-sm font-extrabold text-[#1A1A18]">No Delegates Yet</div>
+            <div class="text-xs text-[#7D776B] mt-1">Add a country, paste a list, or use a quick bundle</div>
+          </div>
+        `;
+      } else {
+        box.innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${state.delegations.map((d, idx) => `
+              <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="font-mono text-[10px] text-[#7D776B] w-4">${idx + 1}</span>
+                  <span class="text-base leading-none">${getFlag(d.name)}</span>
+                  <span class="font-bold text-[#1A1A18] truncate">${esc(d.name)}</span>
+                </div>
+                <button type="button" onclick="removeSetupDelegate('${d.id}')" class="text-[#7D776B] hover:text-[#B91C1C] px-1.5 font-bold">&times;</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function goToRollCall() {
+      if (!state.committeeName.trim() || state.delegations.length === 0) return;
+      switchScreen('rollcall');
+    }
+
+    // =========================================================================
+    // ROLL CALL SCREEN LOGIC
+    // =========================================================================
+    function getPresentDelegations() {
+      return state.delegations.filter(d => d.attendance === 'P' || d.attendance === 'PV');
+    }
+
+    function getMajorityMetrics() {
+      const present = getPresentDelegations().length;
+      const simple = present > 0 ? Math.floor(present / 2) + 1 : 0;
+      const special = present > 0 ? Math.ceil((present * 2) / 3) : 0;
+      return { present, simple, special };
+    }
+
+    function setDelegateAttendance(id, status) {
+      const del = state.delegations.find(d => d.id === id);
+      if (!del) return;
+      del.attendance = status;
+      saveState();
+      renderRollCall();
+    }
+
+    function setAllRollCall(status) {
+      state.delegations.forEach(d => { d.attendance = status; });
+      saveState();
+      renderRollCall();
+      toast(`Marked all seats as ${status}.`, 'forest');
+    }
+
+    function addSeatInRollCall(e) {
+      e.preventDefault();
+      const inp = document.getElementById('rcQuickSeatInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (addDelegateByName(val)) {
+        const added = state.delegations[state.delegations.length - 1];
+        added.attendance = 'P';
+        inp.value = '';
+        saveState();
+        renderRollCall();
+        toast(`Added ${val} (Present).`, 'forest');
+      }
+    }
+
+    function renderRollCall() {
+      const titleEl = document.getElementById('rcTitle');
+      const topicEl = document.getElementById('rcTopic');
+      if (titleEl) titleEl.textContent = state.committeeName || 'Committee';
+      if (topicEl) topicEl.textContent = state.topic || 'General Agenda';
+
+      const { present, simple, special } = getMajorityMetrics();
+      const pEl = document.getElementById('rcPresentVal');
+      const spEl = document.getElementById('rcSpecialVal');
+      const smEl = document.getElementById('rcSimpleVal');
+      if (pEl) pEl.textContent = present;
+      if (spEl) spEl.textContent = special;
+      if (smEl) smEl.textContent = simple;
+
+      const listEl = document.getElementById('rcDelegateRows');
+      if (listEl) {
+        listEl.innerHTML = state.delegations.map(d => {
+          const isA = d.attendance === 'A';
+          const isP = d.attendance === 'P';
+          const isPV = d.attendance === 'PV';
+          return `
+            <div class="flex items-center justify-between px-4 py-2.5 rounded-2xl bg-[#0D2417] border border-white/10">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="text-xl leading-none">${getFlag(d.name)}</span>
+                <span class="font-bold text-sm text-white truncate">${esc(d.name)}</span>
+              </div>
+              <div class="inline-flex items-center rounded-full bg-[#143622] p-1 border border-white/10 gap-1">
+                <button type="button" onclick="setDelegateAttendance('${d.id}', 'A')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${isA ? 'bg-[#B91C1C] text-white' : 'text-white/60 hover:text-white'}">A</button>
+                <button type="button" onclick="setDelegateAttendance('${d.id}', 'P')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${isP ? 'bg-[#2E6B4A] text-white' : 'text-white/60 hover:text-white'}">P</button>
+                <button type="button" onclick="setDelegateAttendance('${d.id}', 'PV')" class="px-2.5 py-1 rounded-full text-[11px] font-extrabold transition-colors ${isPV ? 'bg-[#D4A843] text-[#1A1A18]' : 'text-white/60 hover:text-white'}">PV</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const beginBtn = document.getElementById('rcBeginBtn');
+      if (beginBtn) {
+        if (present > 0) {
+          beginBtn.disabled = false;
+          beginBtn.className = 'w-full py-4 px-5 rounded-2xl bg-[#FAF8F3] hover:bg-[#D4A843] text-[#1A1A18] font-extrabold text-xs tracking-wider uppercase transition-all cursor-pointer shadow-lg';
+          beginBtn.innerHTML = `BEGIN SESSION (${present} PRESENT) &rarr;`;
+        } else {
+          beginBtn.disabled = true;
+          beginBtn.className = 'w-full py-4 px-5 rounded-2xl bg-[#9E998E] text-[#1A1A18] font-extrabold text-xs tracking-wider uppercase transition-all cursor-not-allowed';
+          beginBtn.textContent = 'MARK AT LEAST 1 DELEGATE PRESENT';
+        }
+      }
+    }
+
+    function beginLiveSession() {
+      const { present } = getMajorityMetrics();
+      if (present === 0) return;
+      state.sessionActive = true;
+      state.mode = 'GSL';
+      state.modeTitle = "General Speakers' List";
+      state.speakerTotalSecs = 90;
+      state.speakerRemSecs = 90;
+      saveState();
+      switchScreen('session');
+      toast('Live session opened!', 'forest');
+    }
+
+    // =========================================================================
+    // LIVE SESSION WORKSPACE (LEFT ROSTER + CENTER STAGE + DRAGGABLE QUEUE)
+    // =========================================================================
+    function toggleSidebarTopicInput() {
+      const form = document.getElementById('sbTopicEditForm');
+      const inp = document.getElementById('sbTopicEditInput');
+      if (!form || !inp) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) {
+        inp.value = state.topic;
+        inp.focus();
+      }
+    }
+
+    function saveSidebarTopic(e) {
+      e.preventDefault();
+      const inp = document.getElementById('sbTopicEditInput');
+      if (!inp) return;
+      state.topic = inp.value.trim() || state.topic;
+      document.getElementById('sbTopicEditForm').classList.add('hidden');
+      saveState();
+      renderSession();
+    }
+
+    function toggleSidebarSeatInput() {
+      const form = document.getElementById('sbSeatAddForm');
+      const inp = document.getElementById('sbSeatAddInput');
+      if (!form || !inp) return;
+      form.classList.toggle('hidden');
+      if (!form.classList.contains('hidden')) inp.focus();
+    }
+
+    function addSeatInSidebar(e) {
+      e.preventDefault();
+      const inp = document.getElementById('sbSeatAddInput');
+      const val = inp ? inp.value.trim() : '';
+      if (!val) return;
+      if (addDelegateByName(val)) {
+        const added = state.delegations[state.delegations.length - 1];
+        added.attendance = 'P';
+        inp.value = '';
+        document.getElementById('sbSeatAddForm').classList.add('hidden');
+        saveState();
+        renderSession();
+        toast(`Added ${val} (Present).`, 'forest');
+      }
+    }
+
+    function enqueueDelegate(name) {
+      if (!name) return;
+      const wasEmpty = state.speakerQueue.length === 0;
+      state.speakerQueue.push(name);
+      if (wasEmpty) {
+        state.speakerRemSecs = state.speakerTotalSecs;
+      }
+      saveState();
+      renderSession();
+      toast(`Queued ${name}`, 'forest');
+    }
+
+    function sidebarQuickQueueSubmit(e) {
+      e.preventDefault();
+      addSelectedToQueue();
+    }
+
+    function addSelectedToQueue() {
+      const inp = document.getElementById('sbQuickQueueInput');
+      const raw = inp ? inp.value.trim() : '';
+      if (!raw) return;
+      const match = state.delegations.find(d => d.name.toLowerCase() === raw.toLowerCase())
+        || state.delegations.find(d => d.name.toLowerCase().includes(raw.toLowerCase()));
+      const targetName = match ? match.name : raw;
+      inp.value = '';
+      enqueueDelegate(targetName);
+    }
+
+    function queueAllPresentToGsl() {
+      if (state.mode !== 'GSL') return;
+      const present = getPresentDelegations();
+      if (present.length === 0) {
+        toast('No present delegates in Roll Call.', 'gold');
+        return;
+      }
+      let added = 0;
+      present.forEach(d => {
+        if (!state.speakerQueue.includes(d.name)) {
+          state.speakerQueue.push(d.name);
+          added++;
+        }
+      });
+      if (state.speakerQueue.length > 0 && state.speakerRemSecs <= 0) {
+        state.speakerRemSecs = state.speakerTotalSecs;
+      }
+      saveState();
+      renderSession();
+      toast(`Queued ${added} present delegates into GSL.`, 'forest');
+    }
+
+    function openResetDelegateListModal() {
+      if (state.mode !== 'GSL') return;
+      const modal = document.getElementById('resetDelegateListModal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function wipeGslQueueOnly() {
+      clearInterval(timerId);
+      timerId = null;
+      state.speakerQueue = [];
+      state.speakerRemSecs = state.speakerTotalSecs;
+      saveState();
+      document.getElementById('resetDelegateListModal').classList.add('hidden');
+      renderSession();
+      toast('Cleared GSL Speaker Queue.', 'gold');
+    }
+
+    function replaceEntireDelegateRoster() {
+      const ta = document.getElementById('resetRosterTextarea');
+      const raw = ta ? ta.value : '';
+      const tokens = raw.split(/[\n,;]+/).map(s => s.trim()).filter(Boolean);
+      if (tokens.length === 0) {
+        toast('Paste at least 1 delegate name.', 'gold');
+        return;
+      }
+      clearInterval(timerId);
+      timerId = null;
+      state.delegations = [];
+      state.speakerQueue = [];
+      tokens.forEach(tok => {
+        if (addDelegateByName(tok)) {
+          state.delegations[state.delegations.length - 1].attendance = 'P';
+        }
+      });
+      ta.value = '';
+      saveState();
+      document.getElementById('resetDelegateListModal').classList.add('hidden');
+      renderSession();
+      toast(`Replaced roster with ${state.delegations.length} Present delegates.`, 'forest');
+    }
+
+    function removeQueueItem(idx) {
+      state.speakerQueue.splice(idx, 1);
+      if (idx === 0) {
+        clearInterval(timerId);
+        timerId = null;
+        state.speakerRemSecs = state.speakerTotalSecs;
+      }
+      saveState();
+      renderSession();
+    }
+
+    // Drag & Drop handlers for circular Speaker Round badges
+    function handleCircleDragStart(e, idx) {
+      draggedIndex = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+      e.currentTarget.classList.add('dragging');
+    }
+
+    function handleCircleDragOver(e, idx) {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      e.currentTarget.classList.add('drag-over');
+    }
+
+    function handleCircleDragLeave(e) {
+      e.currentTarget.classList.remove('drag-over');
+    }
+
+    function handleCircleDrop(e, dropIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('drag-over');
+      const fromIdx = draggedIndex !== null ? draggedIndex : parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (isNaN(fromIdx) || fromIdx === dropIdx) return;
+      const moved = state.speakerQueue.splice(fromIdx, 1)[0];
+      state.speakerQueue.splice(dropIdx, 0, moved);
+      if (fromIdx === 0 || dropIdx === 0) {
+        clearInterval(timerId);
+        timerId = null;
+        state.speakerRemSecs = state.speakerTotalSecs;
+      }
+      draggedIndex = null;
+      saveState();
+      renderSession();
+      toast(`Moved ${moved} to position #${dropIdx + 1}.`, 'forest');
+    }
+
+    function handleCircleDragEnd(e) {
+      draggedIndex = null;
+      e.currentTarget.classList.remove('dragging');
+      document.querySelectorAll('.circle-drop-target').forEach(el => el.classList.remove('drag-over'));
+    }
+
+    // =========================================================================
+    // TIMER & SPEAKER COMPLETION + FLOOR POINTS PROMPT
+    // =========================================================================
+    function toggleCurrentTimer() {
+      if (state.speakerQueue.length === 0 && state.mode !== 'Unmoderated Caucus') {
+        toast('Add a delegate to the speaker queue first.', 'gold');
+        return;
+      }
+      if (timerId) {
+        clearInterval(timerId);
+        timerId = null;
+      } else {
+        if (state.speakerRemSecs <= 0) state.speakerRemSecs = state.speakerTotalSecs;
+        timerId = setInterval(() => {
+          if (state.speakerRemSecs > 0) {
+            state.speakerRemSecs--;
+            updateTimerVisuals();
+          } else {
+            clearInterval(timerId);
+            timerId = null;
+            updateTimerVisuals();
+            toast('Time elapsed!', 'gold');
+          }
+        }, 1000);
+      }
+      updateTimerVisuals();
+    }
+
+    function resetCurrentTimer() {
+      clearInterval(timerId);
+      timerId = null;
+      state.speakerRemSecs = state.speakerTotalSecs;
+      saveState();
+      updateTimerVisuals();
+    }
+
+    function adjustTimerSeconds(delta) {
+      state.speakerRemSecs = Math.max(0, state.speakerRemSecs + delta);
+      if (state.speakerRemSecs > state.speakerTotalSecs) {
+        state.speakerTotalSecs = state.speakerRemSecs;
+      }
+      saveState();
+      updateTimerVisuals();
+    }
+
+    function setStageSpeakerDuration(secs) {
+      clearInterval(timerId);
+      timerId = null;
+      state.speakerTotalSecs = secs;
+      state.speakerRemSecs = secs;
+      saveState();
+      renderSession();
+    }
+
+    function updateTimerVisuals() {
+      const disp = document.getElementById('spotlightTimerDisplay');
+      const bar = document.getElementById('spotlightProgressBar');
+      const btn = document.getElementById('spotlightStartBtn');
+
+      if (disp) {
+        disp.textContent = fmtSecs(state.speakerRemSecs);
+        disp.className = state.speakerRemSecs <= 10 && state.speakerRemSecs > 0
+          ? 'font-mono font-extrabold text-6xl sm:text-7xl tracking-tight text-[#B91C1C] tabular-nums leading-none'
+          : 'font-mono font-extrabold text-6xl sm:text-7xl tracking-tight text-[#1A1A18] tabular-nums leading-none';
+      }
+      if (bar) {
+        const pct = state.speakerTotalSecs > 0
+          ? Math.max(0, Math.min(100, (state.speakerRemSecs / state.speakerTotalSecs) * 100))
+          : 0;
+        bar.style.width = `${pct}%`;
+      }
+      if (btn) {
+        if (timerId) {
+          btn.className = 'min-w-[145px] py-3 px-6 rounded-2xl bg-[#D4A843] hover:bg-[#B57E18] text-[#1A1A18] font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-colors';
+          btn.innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i><span>Pause</span>`;
+        } else {
+          btn.className = 'min-w-[145px] py-3 px-6 rounded-2xl bg-[#143622] hover:bg-[#1D442B] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-colors';
+          btn.innerHTML = `<i data-lucide="play" class="w-4 h-4"></i><span>Start</span>`;
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    function logSpeakerYield(target) {
+      const currentSpeaker = state.speakerQueue[0];
+      if (!currentSpeaker) {
+        toast('No active speaker on floor.', 'gold');
+        return;
+      }
+      const del = state.delegations.find(d => d.name === currentSpeaker);
+      if (del) {
+        del.yields = del.yields || [];
+        del.yields.push({ time: nowClock(), target });
+      }
+      saveState();
+      toast(`${currentSpeaker} yielded to ${target}.`, 'forest');
+    }
+
+    function completeSpeakerTurn() {
+      clearInterval(timerId);
+      timerId = null;
+
+      if (state.mode === 'Unmoderated Caucus') {
+        endCaucusToGsl();
+        return;
+      }
+
+      const currentSpeaker = state.speakerQueue[0];
+      if (!currentSpeaker) {
+        toast('Queue is empty.', 'gold');
+        return;
+      }
+
+      const del = state.delegations.find(d => d.name === currentSpeaker);
+      if (del) del.speeches = (del.speeches || 0) + 1;
+
+      const speechId = 'sp_' + Date.now();
+      state.pendingSpeechContext = {
+        speechId,
+        speaker: currentSpeaker,
+        mode: state.mode,
+        advanceAfter: true
+      };
+
+      saveState();
+      renderSession();
+
+      if (['GSL', 'Moderated Caucus', 'Presidential Address'].includes(state.mode)) {
+        openFloorPointsModal(true);
+      } else {
+        advanceQueueAfterSpeech();
+      }
+    }
+
+    function advanceQueueAfterSpeech() {
+      if (state.speakerQueue.length > 0) {
+        state.speakerQueue.shift();
+      }
+      state.speakerRemSecs = state.speakerTotalSecs;
+      state.pendingSpeechContext = null;
+      saveState();
+      renderSession();
+    }
+
+    function openFloorPointsModal(fromSpeechCompletion = false) {
+      if (!fromSpeechCompletion) {
+        state.pendingSpeechContext = {
+          speechId: 'sp_manual_' + Date.now(),
+          speaker: state.speakerQueue[0] || 'Current Floor',
+          mode: state.mode,
+          advanceAfter: false
+        };
+      }
+
+      const ctx = state.pendingSpeechContext;
+      const banner = document.getElementById('fpContextBanner');
+      if (banner) {
+        banner.textContent = `Floor open following ${ctx.speaker} (${ctx.mode})`;
+      }
+
+      selectedFloorAsker = '';
+      const searchInp = document.getElementById('fpAskerSearch');
+      const noteInp = document.getElementById('fpNoteInput');
+      if (searchInp) searchInp.value = '';
+      if (noteInp) noteInp.value = '';
+
+      selectFloorPointType('POI');
+      renderFloorPointsAskerChips();
+      renderModalSessionPointsList();
+
+      document.getElementById('floorPointsModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFloorPointsAskerChips() {
+      const box = document.getElementById('fpAskerChips');
+      if (!box) return;
+      const q = (document.getElementById('fpAskerSearch')?.value || '').trim().toLowerCase();
+      const speaker = state.pendingSpeechContext?.speaker || '';
+      const candidates = state.delegations
+        .filter(d => d.name !== speaker)
+        .filter(d => !q || d.name.toLowerCase().includes(q));
+
+      box.innerHTML = candidates.map(d => {
+        const active = selectedFloorAsker === d.name;
+        return `
+          <button type="button" onclick="pickFloorPointAsker('${esc(d.name).replace(/'/g, "\\'")}')" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold border transition-colors ${active ? 'bg-[#143622] text-white border-[#143622]' : 'bg-white text-[#1A1A18] border-[#DED6C6] hover:bg-[#EAE3D2]'}">
+            <span>${getFlag(d.name)}</span>
+            <span>${esc(d.name)}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function pickFloorPointAsker(name) {
+      selectedFloorAsker = name;
+      renderFloorPointsAskerChips();
+    }
+
+    function selectFloorPointType(type) {
+      selectedFloorPointType = type;
+      document.querySelectorAll('.fp-type-btn').forEach(btn => {
+        const active = btn.dataset.ptype === type;
+        btn.className = active
+          ? 'fp-type-btn py-2.5 px-3 rounded-xl bg-[#143622] text-white border border-[#143622] text-xs font-extrabold transition-colors'
+          : 'fp-type-btn py-2.5 px-3 rounded-xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold text-[#1A1A18] transition-colors';
+      });
+    }
+
+    function addFloorPointEntry() {
+      const searchVal = (document.getElementById('fpAskerSearch')?.value || '').trim();
+      const asker = selectedFloorAsker || searchVal;
+      if (!asker) {
+        toast('Select or type which delegate raised the point.', 'gold');
+        return;
+      }
+
+      const meta = POINT_META[selectedFloorPointType] || POINT_META.POI;
+      const note = (document.getElementById('fpNoteInput')?.value || '').trim();
+      const ctx = state.pendingSpeechContext || {
+        speechId: 'sp_' + Date.now(),
+        speaker: state.speakerQueue[0] || 'Floor',
+        mode: state.mode
+      };
+
+      state.pointsLog.unshift({
+        id: 'pt_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+        speechId: ctx.speechId,
+        time: nowClock(),
+        asker,
+        speaker: ctx.speaker,
+        mode: ctx.mode,
+        type: selectedFloorPointType,
+        label: meta.label,
+        note,
+        pts: meta.pts,
+        status: 'valid'
+      });
+
+      selectedFloorAsker = '';
+      if (document.getElementById('fpAskerSearch')) document.getElementById('fpAskerSearch').value = '';
+      if (document.getElementById('fpNoteInput')) document.getElementById('fpNoteInput').value = '';
+
+      saveState();
+      renderFloorPointsAskerChips();
+      renderModalSessionPointsList();
+      renderSession();
+      toast(`Logged ${meta.short} by ${asker} (+${meta.pts} pts).`, 'forest');
+    }
+
+    function renderModalSessionPointsList() {
+      const box = document.getElementById('fpSessionPointsList');
+      if (!box) return;
+      const sid = state.pendingSpeechContext?.speechId;
+      const items = state.pointsLog.filter(p => p.speechId === sid);
+      if (items.length === 0) {
+        box.innerHTML = `<div class="text-[11px] text-[#7D776B] text-center py-3 bg-[#FAF8F3] rounded-xl border border-[#DED6C6]">No points logged for this turn yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(p => {
+        const isValid = p.status === 'valid';
+        return `
+          <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-white border border-[#DED6C6] text-xs">
+            <div>
+              <span class="font-extrabold text-[#1A1A18]">${esc(p.asker)}</span> &bull;
+              <span class="font-bold ${isValid ? 'text-[#143622]' : 'text-[#B91C1C] line-through'}">${esc(p.type)}</span>
+              ${p.note ? `<span class="text-[#6B675E]">(${esc(p.note)})</span>` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="togglePointStatus('${p.id}')" class="px-2 py-0.5 rounded-lg border text-[10px] font-bold ${isValid ? 'border-[#D4A843] text-[#8C6411]' : 'border-[#143622] text-[#143622]'}">
+                ${isValid ? 'Invalidate' : 'Valid'}
+              </button>
+              <button type="button" onclick="revertPointEntry('${p.id}')" class="px-2 py-0.5 rounded-lg bg-[#B91C1C]/10 text-[#B91C1C] text-[10px] font-extrabold">
+                Revert
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function skipFloorPointsAndAdvance() {
+      const shouldAdvance = Boolean(state.pendingSpeechContext?.advanceAfter);
+      document.getElementById('floorPointsModal').classList.add('hidden');
+      if (shouldAdvance) {
+        advanceQueueAfterSpeech();
+      } else {
+        state.pendingSpeechContext = null;
+      }
+    }
+
+    function togglePointStatus(id) {
+      const p = state.pointsLog.find(item => item.id === id);
+      if (!p) return;
+      p.status = p.status === 'valid' ? 'invalid' : 'valid';
+      saveState();
+      renderModalSessionPointsList();
+      renderFloorPointsFullList();
+      renderSession();
+      toast(`${p.type} by ${p.asker} marked ${p.status.toUpperCase()}.`, p.status === 'valid' ? 'forest' : 'crimson');
+    }
+
+    function revertPointEntry(id) {
+      const idx = state.pointsLog.findIndex(p => p.id === id);
+      if (idx === -1) return;
+      const [removed] = state.pointsLog.splice(idx, 1);
+      saveState();
+      renderModalSessionPointsList();
+      renderFloorPointsFullList();
+      renderSession();
+      toast(`Reverted ${removed.type} by ${removed.asker}.`, 'crimson');
+    }
+
+    function revertLastPoint() {
+      if (state.pointsLog.length === 0) {
+        toast('No points to revert.', 'gold');
+        return;
+      }
+      const removed = state.pointsLog.shift();
+      saveState();
+      renderFloorPointsFullList();
+      renderSession();
+      toast(`Reverted last point (${removed.type} by ${removed.asker}).`, 'crimson');
+    }
+
+    function openFloorPointsLogModal() {
+      renderFloorPointsFullList();
+      document.getElementById('floorPointsLogModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderFloorPointsFullList() {
+      const box = document.getElementById('floorPointsFullList');
+      if (box) {
+        if (state.pointsLog.length === 0) {
+          box.innerHTML = `<div class="text-xs text-[#7D776B] text-center py-6 bg-white rounded-2xl border border-[#DED6C6]">No floor points logged yet.</div>`;
+        } else {
+          box.innerHTML = state.pointsLog.map(p => {
+            const isValid = p.status === 'valid';
+            return `
+              <div class="p-3.5 rounded-2xl bg-white border ${isValid ? 'border-[#DED6C6]' : 'border-[#B91C1C]/40 bg-[#B91C1C]/[0.03]'} flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="space-y-0.5">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-mono text-[10px] text-[#7D776B]">${p.time}</span>
+                    <span class="font-extrabold text-[#1A1A18]">${esc(p.asker)}</span>
+                    <span class="px-2 py-0.5 rounded-full font-bold text-[10px] ${isValid ? 'bg-[#143622]/10 text-[#143622]' : 'bg-[#B91C1C]/15 text-[#B91C1C] line-through'}">
+                      ${esc(p.label)}
+                    </span>
+                    <span class="text-[#6B675E]">during <strong>${esc(p.speaker)}</strong></span>
+                  </div>
+                  ${p.note ? `<div class="text-[11px] text-[#6B675E] pl-12">${esc(p.note)}</div>` : ''}
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2.5 py-1 rounded-full font-mono text-[10px] font-extrabold ${isValid ? 'bg-[#143622] text-white' : 'bg-[#B91C1C] text-white'}">
+                    ${isValid ? `+${p.pts} pts` : 'INVALID (0 pts)'}
+                  </span>
+                  <button type="button" onclick="togglePointStatus('${p.id}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold transition-colors ${isValid ? 'border-[#D4A843] text-[#8C6411] hover:bg-[#D4A843] hover:text-[#1A1A18]' : 'border-[#143622] text-[#143622] hover:bg-[#143622] hover:text-white'}">
+                    ${isValid ? 'Invalidate' : 'Valid'}
+                  </button>
+                  <button type="button" onclick="revertPointEntry('${p.id}')" class="px-2.5 py-1 rounded-xl bg-[#B91C1C]/10 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-[#B91C1C]/30 text-[11px] font-extrabold transition-colors">
+                    Revert
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      const motBox = document.getElementById('motionsAuditList');
+      if (motBox) {
+        if (state.motionsLog.length === 0) {
+          motBox.innerHTML = `<div class="text-xs text-[#7D776B] text-center py-5 bg-white rounded-2xl border border-[#DED6C6]">No motions raised yet.</div>`;
+        } else {
+          motBox.innerHTML = state.motionsLog.map(m => {
+            const isValid = m.status !== 'invalid';
+            return `
+              <div class="p-3 rounded-2xl bg-white border ${isValid ? 'border-[#DED6C6]' : 'border-[#B91C1C]/40 bg-[#B91C1C]/[0.03]'} flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-mono text-[10px] text-[#7D776B] mr-1.5">${m.time}</span>
+                  <span class="font-extrabold text-[#1A1A18]">${esc(m.proposer)}</span> &bull;
+                  <span class="font-bold ${isValid ? 'text-[#143622]' : 'text-[#B91C1C] line-through'}">${esc(m.type)}</span>
+                  <span class="text-[#6B675E]">(${esc(m.topic)})</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold ${isValid ? 'bg-[#143622] text-white' : 'bg-[#B91C1C] text-white'}">
+                    ${isValid ? '+3 pts' : 'INVALID (0 pts)'}
+                  </span>
+                  <button type="button" onclick="toggleMotionStatus('${m.id}')" class="px-2.5 py-1 rounded-xl border text-[11px] font-bold ${isValid ? 'border-[#D4A843] text-[#8C6411]' : 'border-[#143622] text-[#143622]'}">
+                    ${isValid ? 'Invalidate' : 'Valid'}
+                  </button>
+                  <button type="button" onclick="revertMotionEntry('${m.id}')" class="px-2.5 py-1 rounded-xl bg-[#B91C1C]/10 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-[#B91C1C]/30 text-[11px] font-extrabold">
+                    Revert
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+    }
+
+    function toggleMotionStatus(id) {
+      const m = state.motionsLog.find(item => item.id === id);
+      if (!m) return;
+      m.status = m.status === 'invalid' ? 'valid' : 'invalid';
+      saveState();
+      renderFloorPointsFullList();
+      renderSession();
+      toast(`Motion by ${m.proposer} marked ${m.status.toUpperCase()}.`, m.status === 'valid' ? 'forest' : 'crimson');
+    }
+
+    function revertMotionEntry(id) {
+      const idx = state.motionsLog.findIndex(m => m.id === id);
+      if (idx === -1) return;
+      const [removed] = state.motionsLog.splice(idx, 1);
+      saveState();
+      renderFloorPointsFullList();
+      renderSession();
+      toast(`Reverted motion by ${removed.proposer}.`, 'crimson');
+    }
+
+    // =========================================================================
+    // MOTIONS MODAL & MODE SWITCHING
+    // =========================================================================
+    function openMotionModal() {
+      const dl = document.getElementById('motionDelegateDatalist');
+      if (dl) {
+        dl.innerHTML = state.delegations.map(d => `<option value="${esc(d.name)}"></option>`).join('');
+      }
+      selectMotionTab('Moderated Caucus');
+      updateMotionSpeakerCalc();
+      document.getElementById('motionModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function selectMotionTab(type) {
+      selectedMotionType = type;
+      document.querySelectorAll('.motion-tab-btn').forEach(btn => {
+        const active = btn.dataset.mtype === type;
+        btn.className = active
+          ? 'motion-tab-btn py-2.5 px-3 rounded-xl bg-[#143622] text-white border border-[#143622] text-xs font-extrabold'
+          : 'motion-tab-btn py-2.5 px-3 rounded-xl bg-white hover:bg-[#EAE3D2] border border-[#DED6C6] text-xs font-bold text-[#1A1A18]';
+      });
+    }
+
+    function setMotionMins(mins) {
+      const inp = document.getElementById('motionMinInput');
+      if (inp) inp.value = mins;
+      updateMotionSpeakerCalc();
+    }
+
+    function setMotionSpk(secs) {
+      const inp = document.getElementById('motionSpkSecInput');
+      if (inp) inp.value = secs;
+      updateMotionSpeakerCalc();
+    }
+
+    function updateMotionSpeakerCalc() {
+      const mins = parseInt(document.getElementById('motionMinInput')?.value || '10', 10) || 0;
+      const secs = parseInt(document.getElementById('motionSecInput')?.value || '0', 10) || 0;
+      const perSpk = Math.max(1, parseInt(document.getElementById('motionSpkSecInput')?.value || '60', 10) || 60);
+      const total = mins * 60 + secs;
+      const count = Math.floor(total / perSpk);
+      const el = document.getElementById('motionCalcSpeakers');
+      if (el) el.textContent = count;
+    }
+
+    function submitMotion(e) {
+      e.preventDefault();
+      const topic = (document.getElementById('motionTopicInput')?.value || '').trim() || selectedMotionType;
+      const proposer = (document.getElementById('motionProposerInput')?.value || '').trim() || 'Chair / Floor';
+      const mins = parseInt(document.getElementById('motionMinInput')?.value || '10', 10) || 0;
+      const secs = parseInt(document.getElementById('motionSecInput')?.value || '0', 10) || 0;
+      const perSpk = Math.max(5, parseInt(document.getElementById('motionSpkSecInput')?.value || '60', 10) || 60);
+
+      state.motionsLog.unshift({
+        id: 'mot_' + Date.now(),
+        time: nowClock(),
+        proposer,
+        type: selectedMotionType,
+        topic,
+        status: 'valid'
+      });
+
+      clearInterval(timerId);
+      timerId = null;
+
+      if (selectedMotionType === 'Unmoderated Caucus') {
+        state.mode = 'Unmoderated Caucus';
+        state.modeTitle = topic;
+        state.modeProposer = proposer;
+        state.speakerTotalSecs = Math.max(60, mins * 60 + secs);
+        state.speakerRemSecs = state.speakerTotalSecs;
+        state.speakerQueue = [];
+      } else if (selectedMotionType === 'Tour de Table') {
+        state.mode = 'Tour de Table';
+        state.modeTitle = topic;
+        state.modeProposer = proposer;
+        state.speakerTotalSecs = perSpk;
+        state.speakerRemSecs = perSpk;
+        state.speakerQueue = getPresentDelegations().map(d => d.name);
+      } else {
+        state.mode = selectedMotionType;
+        state.modeTitle = topic;
+        state.modeProposer = proposer;
+        state.speakerTotalSecs = perSpk;
+        state.speakerRemSecs = perSpk;
+        const matched = state.delegations.find(d => d.name.toLowerCase() === proposer.toLowerCase());
+        state.speakerQueue = matched ? [matched.name] : [];
+      }
+
+      document.getElementById('motionTopicInput').value = '';
+      document.getElementById('motionProposerInput').value = '';
+      document.getElementById('motionModal').classList.add('hidden');
+      saveState();
+      renderSession();
+      toast(`Passed ${selectedMotionType}: ${topic}`, 'forest');
+    }
+
+    function endCaucusToGsl() {
+      clearInterval(timerId);
+      timerId = null;
+      state.mode = 'GSL';
+      state.modeTitle = "General Speakers' List";
+      state.modeProposer = '';
+      state.speakerTotalSecs = 90;
+      state.speakerRemSecs = 90;
+      state.speakerQueue = [];
+      saveState();
+      renderSession();
+      toast("Returned to General Speakers' List.", 'forest');
+    }
+
+    // =========================================================================
+    // LEADERBOARD, DRAWER, CHITS, DOCUMENTS & SNAPSHOTS
+    // =========================================================================
+    function calcDelegateScore(name) {
+      const del = state.delegations.find(d => d.name === name);
+      const speeches = del ? (del.speeches || 0) : 0;
+      const motions = state.motionsLog.filter(m => m.proposer === name && m.status !== 'invalid').length;
+      const validPts = state.pointsLog.filter(p => p.asker === name && p.status === 'valid');
+      const invalidPts = state.pointsLog.filter(p => p.asker === name && p.status === 'invalid').length;
+      const validChits = state.chitsLog.filter(c => c.sender === name && c.status === 'valid').length;
+      const invalidChits = state.chitsLog.filter(c => c.sender === name && c.status === 'invalid').length;
+
+      const weightedPointSum = validPts.reduce((acc, p) => acc + (p.pts || 0), 0);
+      const totalScore = (speeches * 5) + (motions * 3) + weightedPointSum + (validChits * 2);
+
+      return {
+        name,
+        speeches,
+        motions,
+        validPointsCount: validPts.length,
+        weightedPointSum,
+        invalidPointsCount: invalidPts,
+        validChits,
+        invalidChits,
+        totalScore
+      };
+    }
+
+    function openLeaderboardModal() {
+      const tbody = document.getElementById('leaderboardTableBody');
+      if (tbody) {
+        const rows = state.delegations
+          .map(d => calcDelegateScore(d.name))
+          .sort((a, b) => b.totalScore - a.totalScore);
+
+        tbody.innerHTML = rows.map((r, i) => `
+          <tr class="hover:bg-[#FAF8F3]">
+            <td class="py-2.5 px-3 font-mono font-extrabold text-[#143622]">#${i + 1}</td>
+            <td class="py-2.5 px-3 font-bold text-[#1A1A18]">${getFlag(r.name)} ${esc(r.name)}</td>
+            <td class="py-2.5 px-3 text-center font-mono">${r.speeches}</td>
+            <td class="py-2.5 px-3 text-center font-mono">${r.motions}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[#143622] font-bold">${r.validPointsCount} (${r.weightedPointSum}p)</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[#B91C1C]">${r.invalidPointsCount}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[#143622] font-bold">${r.validChits}</td>
+            <td class="py-2.5 px-3 text-center font-mono text-[#B91C1C]">${r.invalidChits}</td>
+            <td class="py-2.5 px-3 text-right font-mono font-extrabold text-[#143622]">${r.totalScore.toFixed(1)}</td>
+          </tr>
+        `).join('');
+      }
+      document.getElementById('leaderboardModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function exportLeaderboardCsv() {
+      const rows = state.delegations
+        .map(d => calcDelegateScore(d.name))
+        .sort((a, b) => b.totalScore - a.totalScore);
+
+      const header = ['Rank', 'Delegate', 'Speeches', 'Motions', 'ValidPoints', 'PointWeightSum', 'InvalidPoints', 'ValidChits', 'InvalidChits', 'TotalScore'];
+      const lines = [header.join(',')].concat(
+        rows.map((r, i) => [
+          i + 1,
+          `"${r.name.replace(/"/g, '""')}"`,
+          r.speeches,
+          r.motions,
+          r.validPointsCount,
+          r.weightedPointSum,
+          r.invalidPointsCount,
+          r.validChits,
+          r.invalidChits,
+          r.totalScore.toFixed(1)
+        ].join(','))
+      );
+
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(state.committeeName || 'MUN').replace(/\s+/g, '_')}_Leaderboard.csv`;
+      a.click();
+    }
+
+    function openDelegateDrawer(name) {
+      const stats = calcDelegateScore(name);
+      const titleEl = document.getElementById('drawerTitle');
+      const gridEl = document.getElementById('drawerStatsGrid');
+      const histEl = document.getElementById('drawerHistoryList');
+
+      if (titleEl) titleEl.textContent = `${getFlag(name)} ${name}`;
+      if (gridEl) {
+        gridEl.innerHTML = `
+          <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] text-center">
+            <div class="text-[10px] font-bold text-[#6B675E] uppercase">Speeches</div>
+            <div class="font-mono font-extrabold text-xl text-[#1A1A18]">${stats.speeches}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] text-center">
+            <div class="text-[10px] font-bold text-[#6B675E] uppercase">Valid Pts</div>
+            <div class="font-mono font-extrabold text-xl text-[#143622]">${stats.validPointsCount}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] text-center">
+            <div class="text-[10px] font-bold text-[#6B675E] uppercase">Valid Chits</div>
+            <div class="font-mono font-extrabold text-xl text-[#143622]">${stats.validChits}</div>
+          </div>
+          <div class="p-3 rounded-2xl bg-[#143622] text-white text-center">
+            <div class="text-[10px] font-bold text-[#D4A843] uppercase">Total Score</div>
+            <div class="font-mono font-extrabold text-xl">${stats.totalScore.toFixed(1)}</div>
+          </div>
+        `;
+      }
+
+      if (histEl) {
+        const pts = state.pointsLog.filter(p => p.asker === name);
+        const chits = state.chitsLog.filter(c => c.sender === name);
+        const items = [
+          ...pts.map(p => `<div class="p-2.5 rounded-xl bg-white border border-[#DED6C6]"><strong>${esc(p.type)}</strong> (${p.status.toUpperCase()}) during ${esc(p.speaker)} ${p.note ? `- ${esc(p.note)}` : ''}</div>`),
+          ...chits.map(c => `<div class="p-2.5 rounded-xl bg-white border border-[#DED6C6]"><strong>Chit to ${esc(c.recipient)}</strong> (${c.status.toUpperCase()}): ${esc(c.content)}</div>`)
+        ];
+        histEl.innerHTML = items.length ? items.join('') : `<div class="text-[#7D776B] text-center py-4">No logged points or chits for ${esc(name)} yet.</div>`;
+      }
+
+      document.getElementById('delegateDrawerModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // CHITS MODERATION
+    function openChitsModal() {
+      const sSel = document.getElementById('chitSenderSelect');
+      const rSel = document.getElementById('chitRecipientSelect');
+      if (sSel && rSel) {
+        const opts = state.delegations.map(d => `<option value="${esc(d.name)}">${esc(d.name)}</option>`).join('');
+        sSel.innerHTML = opts;
+        rSel.innerHTML = `<option value="Executive Board (Dais)">Executive Board (Dais)</option>` + opts;
+      }
+      renderChitsColumns();
+      document.getElementById('chitsModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function submitNewChit(e) {
+      e.preventDefault();
+      const sender = document.getElementById('chitSenderSelect')?.value || '';
+      const recipient = document.getElementById('chitRecipientSelect')?.value || 'Executive Board (Dais)';
+      const content = (document.getElementById('chitContentInput')?.value || '').trim();
+      if (!sender || !content) return;
+
+      state.chitsLog.unshift({
+        id: 'chit_' + Date.now(),
+        time: nowClock(),
+        sender,
+        recipient,
+        content,
+        status: 'valid'
+      });
+
+      document.getElementById('chitContentInput').value = '';
+      saveState();
+      renderChitsColumns();
+      renderSession();
+      toast(`Logged Valid Chit from ${sender}.`, 'forest');
+    }
+
+    function toggleChitValidity(id, nextStatus) {
+      const c = state.chitsLog.find(item => item.id === id);
+      if (!c) return;
+      c.status = nextStatus;
+      saveState();
+      renderChitsColumns();
+      renderSession();
+    }
+
+    function deleteChitEntry(id) {
+      state.chitsLog = state.chitsLog.filter(c => c.id !== id);
+      saveState();
+      renderChitsColumns();
+      renderSession();
+    }
+
+    function renderChitsColumns() {
+      const valid = state.chitsLog.filter(c => c.status === 'valid');
+      const invalid = state.chitsLog.filter(c => c.status === 'invalid');
+
+      const vCnt = document.getElementById('validChitsCount');
+      const iCnt = document.getElementById('invalidChitsCount');
+      if (vCnt) vCnt.textContent = valid.length;
+      if (iCnt) iCnt.textContent = invalid.length;
+
+      const vBox = document.getElementById('validChitsList');
+      if (vBox) {
+        vBox.innerHTML = valid.length === 0
+          ? `<div class="text-xs text-[#7D776B] text-center py-6">No valid chits yet.</div>`
+          : valid.map(c => `
+            <div class="p-3 rounded-2xl bg-white border border-[#DED6C6] text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-[#143622]">${esc(c.sender)} &rarr; ${esc(c.recipient)}</span>
+                <span class="font-mono text-[10px] text-[#7D776B]">${c.time}</span>
+              </div>
+              <p class="text-[#1A1A18]">${esc(c.content)}</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button type="button" onclick="toggleChitValidity('${c.id}', 'invalid')" class="px-2 py-0.5 rounded-lg bg-[#B91C1C]/10 text-[#B91C1C] font-bold text-[10px]">Mark Invalid</button>
+                <button type="button" onclick="deleteChitEntry('${c.id}')" class="px-2 py-0.5 rounded-lg bg-[#EAE3D2] text-[#57534A] font-bold text-[10px]">Delete</button>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      const iBox = document.getElementById('invalidChitsList');
+      if (iBox) {
+        iBox.innerHTML = invalid.length === 0
+          ? `<div class="text-xs text-[#7D776B] text-center py-6">No invalid chits.</div>`
+          : invalid.map(c => `
+            <div class="p-3 rounded-2xl bg-white border border-[#B91C1C]/30 text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-extrabold text-[#B91C1C]">${esc(c.sender)} &rarr; ${esc(c.recipient)}</span>
+                <span class="font-mono text-[10px] text-[#7D776B]">${c.time}</span>
+              </div>
+              <p class="text-[#57534A]">${esc(c.content)}</p>
+              <div class="flex items-center gap-1.5 pt-1">
+                <button type="button" onclick="toggleChitValidity('${c.id}', 'valid')" class="px-2 py-0.5 rounded-lg bg-[#143622]/10 text-[#143622] font-bold text-[10px]">Mark Valid</button>
+                <button type="button" onclick="deleteChitEntry('${c.id}')" class="px-2 py-0.5 rounded-lg bg-[#EAE3D2] text-[#57534A] font-bold text-[10px]">Delete</button>
+              </div>
+            </div>
+          `).join('');
+      }
+    }
+
+    // DOCUMENTS & VOTING
+    function openDocumentsModal() {
+      switchDocTab(state.activeDocTab || 'Working Paper');
+      document.getElementById('documentsModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function switchDocTab(tab) {
+      state.activeDocTab = tab;
+      document.querySelectorAll('.doc-tab-btn').forEach(btn => {
+        const active = btn.dataset.dtype === tab;
+        btn.className = active
+          ? 'doc-tab-btn py-2 px-4 rounded-xl bg-white text-[#1A1A18] font-extrabold text-xs shadow-xs'
+          : 'doc-tab-btn py-2 px-4 rounded-xl text-[#6B675E] font-bold text-xs';
+      });
+      renderDocumentsList();
+    }
+
+    function submitDocument(e) {
+      e.preventDefault();
+      const title = (document.getElementById('docTitleInput')?.value || '').trim();
+      const sponsors = (document.getElementById('docSponsorsInput')?.value || '').trim();
+      if (!title) return;
+
+      state.documents.unshift({
+        id: 'doc_' + Date.now(),
+        type: state.activeDocTab,
+        title,
+        sponsors: sponsors || 'Committee Floor'
+      });
+
+      document.getElementById('docTitleInput').value = '';
+      document.getElementById('docSponsorsInput').value = '';
+      saveState();
+      renderDocumentsList();
+      renderSession();
+      toast(`Submitted ${state.activeDocTab}: ${title}`, 'forest');
+    }
+
+    function renderDocumentsList() {
+      const box = document.getElementById('documentsList');
+      if (!box) return;
+      const items = state.documents.filter(d => d.type === state.activeDocTab);
+      if (items.length === 0) {
+        box.innerHTML = `<div class="text-xs text-[#7D776B] text-center py-6 bg-white rounded-2xl border border-[#DED6C6]">No ${esc(state.activeDocTab)}s submitted yet.</div>`;
+        return;
+      }
+      box.innerHTML = items.map(d => `
+        <div class="p-3.5 rounded-2xl bg-white border border-[#DED6C6] flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-extrabold text-[#1A1A18]">${esc(d.title)}</div>
+            <div class="text-[11px] text-[#6B675E]">Sponsors: ${esc(d.sponsors)}</div>
+          </div>
+          <button type="button" onclick="openDocVotePanel('${d.id}')" class="px-3 py-1.5 rounded-xl bg-[#D4A843] text-[#1A1A18] font-extrabold">
+            Vote
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function openDocVotePanel(id) {
+      const docItem = state.documents.find(d => d.id === id);
+      if (!docItem) return;
+      const panel = document.getElementById('docVotePanel');
+      const { simple, special } = getMajorityMetrics();
+      document.getElementById('docVoteTitle').textContent = `Voting: ${docItem.title}`;
+      document.getElementById('docVoteReqText').textContent = `Simple (1/2+1): ${simple} | Special (2/3): ${special}`;
+      document.getElementById('voteYesInput').value = 0;
+      document.getElementById('voteNoInput').value = 0;
+      document.getElementById('voteAbstainInput').value = 0;
+      panel.dataset.docType = docItem.type;
+      panel.classList.remove('hidden');
+      calcDocVoteResult();
+    }
+
+    function calcDocVoteResult() {
+      const panel = document.getElementById('docVotePanel');
+      const yes = parseInt(document.getElementById('voteYesInput')?.value || '0', 10) || 0;
+      const { simple, special } = getMajorityMetrics();
+      const isRes = panel?.dataset.docType === 'Draft Resolution';
+      const threshold = isRes ? special : simple;
+      const passed = yes >= threshold && threshold > 0;
+      const verdictEl = document.getElementById('docVoteVerdict');
+      if (verdictEl) {
+        verdictEl.className = passed
+          ? 'text-center font-extrabold text-sm py-2 rounded-xl bg-[#143622] text-white'
+          : 'text-center font-extrabold text-sm py-2 rounded-xl bg-[#B91C1C]/15 text-[#B91C1C]';
+        verdictEl.textContent = passed
+          ? `PASSED (${yes} Yes >= ${threshold} required)`
+          : `NOT PASSED (${yes} Yes / ${threshold} required)`;
+      }
+    }
+
+    // SNAPSHOTS & JSON BACKUP
+    function getSnapshots() {
+      try {
+        return JSON.parse(localStorage.getItem(SNAPSHOTS_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveSnapshotRecord(customLabel) {
+      const snaps = getSnapshots();
+      snaps.unshift({
+        id: 'snap_' + Date.now(),
+        label: customLabel || `${state.committeeName || 'Session'} (${new Date().toLocaleTimeString()})`,
+        savedAt: new Date().toLocaleString(),
+        data: JSON.parse(JSON.stringify(state))
+      });
+      localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(snaps.slice(0, 15)));
+    }
+
+    function openDataSavesModal() {
+      renderSnapshotsList();
+      document.getElementById('dataSavesModal').classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function saveNamedSnapshot(e) {
+      e.preventDefault();
+      const inp = document.getElementById('snapshotNameInput');
+      const label = (inp?.value || '').trim() || `${state.committeeName || 'Session'} Snapshot`;
+      saveSnapshotRecord(label);
+      if (inp) inp.value = '';
+      renderSnapshotsList();
+      toast('Saved session snapshot.', 'forest');
+    }
+
+    function renderSnapshotsList() {
+      const box = document.getElementById('snapshotsList');
+      if (!box) return;
+      const snaps = getSnapshots();
+      if (snaps.length === 0) {
+        box.innerHTML = `<div class="text-xs text-[#7D776B] text-center py-4 bg-white rounded-xl border border-[#DED6C6]">No saved snapshots yet.</div>`;
+        return;
+      }
+      box.innerHTML = snaps.map(s => `
+        <div class="p-3 rounded-xl bg-white border border-[#DED6C6] flex items-center justify-between gap-2 text-xs">
+          <div>
+            <div class="font-extrabold text-[#1A1A18]">${esc(s.label)}</div>
+            <div class="text-[10px] text-[#7D776B]">${esc(s.savedAt)}</div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="loadSnapshotById('${s.id}')" class="px-2.5 py-1 rounded-lg bg-[#143622] text-white font-bold">Load</button>
+            <button type="button" onclick="deleteSnapshotById('${s.id}')" class="px-2 py-1 rounded-lg bg-[#EAE3D2] text-[#57534A] font-bold">&times;</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadSnapshotById(id) {
+      const snap = getSnapshots().find(s => s.id === id);
+      if (!snap) return;
+      clearInterval(timerId);
+      timerId = null;
+      state = { ...createCleanState(), ...snap.data };
+      saveState();
+      document.getElementById('dataSavesModal').classList.add('hidden');
+      switchScreen(state.sessionActive ? 'session' : 'setup');
+      toast(`Loaded "${snap.label}"`, 'forest');
+    }
+
+    function deleteSnapshotById(id) {
+      const next = getSnapshots().filter(s => s.id !== id);
+      localStorage.setItem(SNAPSHOTS_KEY, JSON.stringify(next));
+      renderSnapshotsList();
+    }
+
+    function exportSessionJson() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `Gavelling_${(state.committeeName || 'Session').replace(/\s+/g, '_')}_${state.sessionCode}.json`;
+      a.click();
+    }
+
+    function importSessionJson(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          clearInterval(timerId);
+          timerId = null;
+          state = { ...createCleanState(), ...parsed };
+          saveState();
+          document.getElementById('dataSavesModal').classList.add('hidden');
+          switchScreen(state.sessionActive ? 'session' : 'setup');
+          toast('Imported JSON session.', 'forest');
+        } catch (err) {
+          toast('Invalid JSON file.', 'crimson');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function wipeAllDataToFresh() {
+      clearInterval(timerId);
+      timerId = null;
+      destroyPeer();
+      localStorage.removeItem(STORAGE_KEY);
+      state = createCleanState();
+      document.getElementById('dataSavesModal').classList.add('hidden');
+      switchScreen('landing');
+      toast('Reset to clean slate.', 'crimson');
+    }
+
+    // =========================================================================
+    // MAIN SESSION RENDERER
+    // =========================================================================
+    function renderSession() {
+      syncRoomCodeBadges();
+      const sbComm = document.getElementById('sbCommitteeName');
+      const sbTopic = document.getElementById('sbTopicText');
+      if (sbComm) sbComm.textContent = state.committeeName || 'Committee';
+      if (sbTopic) sbTopic.textContent = state.topic || 'General Agenda';
+
+      const { present, simple, special } = getMajorityMetrics();
+      const sbP = document.getElementById('sbPresentVal');
+      const sbSp = document.getElementById('sbSpecialVal');
+      const sbSm = document.getElementById('sbSimpleVal');
+      if (sbP) sbP.textContent = present;
+      if (sbSp) sbSp.textContent = special;
+      if (sbSm) sbSm.textContent = simple;
+
+      const docBadge = document.getElementById('topDocBadge');
+      const chitBadge = document.getElementById('topChitBadge');
+      const ptBadge = document.getElementById('topPointsBadge');
+      if (docBadge) docBadge.textContent = state.documents.length;
+      if (chitBadge) chitBadge.textContent = state.chitsLog.length;
+      if (ptBadge) ptBadge.textContent = state.pointsLog.filter(p => p.status === 'valid').length;
+
+      const gslControls = document.getElementById('gslOnlyTopControls');
+      const yieldBar = document.getElementById('gslYieldBar');
+      const endCaucusBtn = document.getElementById('endCaucusBtn');
+      const isGsl = state.mode === 'GSL';
+      if (gslControls) {
+        gslControls.classList.toggle('hidden', !isGsl);
+        gslControls.classList.toggle('flex', isGsl);
+      }
+      if (yieldBar) yieldBar.classList.toggle('hidden', !isGsl);
+      if (endCaucusBtn) endCaucusBtn.classList.toggle('hidden', isGsl);
+
+      const sbList = document.getElementById('sbDelegateList');
+      if (sbList) {
+        const sorted = [...state.delegations].sort((a, b) => {
+          const rank = { PV: 0, P: 1, A: 2 };
+          return (rank[a.attendance] ?? 2) - (rank[b.attendance] ?? 2);
+        });
+        sbList.innerHTML = sorted.map((d, idx) => {
+          const isPresent = d.attendance === 'P' || d.attendance === 'PV';
+          const qIdx = state.speakerQueue.indexOf(d.name);
+          return `
+            <div class="flex items-center justify-between px-3 py-2 rounded-2xl ${qIdx === 0 ? 'bg-[#1D442B] border border-[#D4A843]/60' : 'bg-[#0D2417] hover:bg-[#1D442B]/70 border border-white/5'} transition-colors">
+              <button type="button" onclick="openDelegateDrawer('${esc(d.name).replace(/'/g, "\\'")}')" class="flex items-center gap-2.5 min-w-0 text-left flex-1">
+                <span class="w-5 h-5 rounded-full bg-white/10 text-[10px] font-mono font-bold flex items-center justify-center shrink-0 ${isPresent ? 'text-[#D4A843]' : 'text-white/40'}">${idx + 1}</span>
+                <span class="text-base leading-none">${getFlag(d.name)}</span>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold truncate ${isPresent ? 'text-white' : 'text-white/45'}">${esc(d.name)}</div>
+                  ${qIdx === 0 ? `<div class="text-[9px] font-extrabold uppercase tracking-wider text-[#D4A843]">Ready to speak</div>` : ''}
+                </div>
+              </button>
+              <button type="button" onclick="enqueueDelegate('${esc(d.name).replace(/'/g, "\\'")}')" title="Add to Speaker Queue" class="w-7 h-7 rounded-xl bg-white/10 hover:bg-[#D4A843] text-white hover:text-[#1A1A18] flex items-center justify-center text-xs font-extrabold shrink-0 transition-colors">
+                +
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const modeBadge = document.getElementById('stageModeBadge');
+      const propWrap = document.getElementById('stageProposerWrap');
+      const propFlag = document.getElementById('stageProposerFlag');
+      const propName = document.getElementById('stageProposerName');
+      const stageTitle = document.getElementById('stageTitle');
+
+      if (modeBadge) modeBadge.textContent = state.mode;
+      if (stageTitle) stageTitle.textContent = state.modeTitle || "General Speakers' List";
+      if (propWrap) {
+        if (state.modeProposer) {
+          propWrap.classList.remove('hidden');
+          propWrap.classList.add('inline-flex');
+          if (propFlag) propFlag.textContent = getFlag(state.modeProposer);
+          if (propName) propName.textContent = state.modeProposer;
+        } else {
+          propWrap.classList.add('hidden');
+        }
+      }
+
+      const circleBox = document.getElementById('stageCircleQueue');
+      const moreCount = document.getElementById('stageQueueMoreCount');
+      if (circleBox) {
+        if (state.speakerQueue.length === 0) {
+          circleBox.innerHTML = `<div class="text-xs text-[#7D776B] font-semibold py-2">Queue empty — click + beside any delegate on the left to add speakers</div>`;
+          if (moreCount) moreCount.textContent = '';
+        } else {
+          const visible = state.speakerQueue.slice(0, 12);
+          circleBox.innerHTML = visible.map((name, idx) => `
+            <div draggable="true"
+                 ondragstart="handleCircleDragStart(event, ${idx})"
+                 ondragover="handleCircleDragOver(event, ${idx})"
+                 ondragleave="handleCircleDragLeave(event)"
+                 ondrop="handleCircleDrop(event, ${idx})"
+                 ondragend="handleCircleDragEnd(event)"
+                 class="circle-drop-target group relative flex flex-col items-center cursor-grab active:cursor-grabbing select-none"
+                 title="Drag to reorder (#${idx + 1})">
+              <div class="w-11 h-11 rounded-full flex items-center justify-center text-xl shadow-xs transition-transform group-hover:scale-105 ${idx === 0 ? 'bg-[#143622] ring-2 ring-[#D4A843]' : 'bg-white border border-[#DED6C6]'}">
+                ${getFlag(name)}
+              </div>
+              <span class="mt-1 max-w-[64px] truncate text-[10px] font-bold ${idx === 0 ? 'text-[#143622]' : 'text-[#57534A]'}">${esc(name)}</span>
+              <button type="button" onclick="removeQueueItem(${idx})" class="hidden group-hover:flex absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[#B91C1C] text-white text-[9px] font-bold items-center justify-center">&times;</button>
+            </div>
+          `).join('');
+
+          if (moreCount) {
+            const extra = state.speakerQueue.length - visible.length;
+            moreCount.textContent = extra > 0 ? `+${extra} more in queue` : '';
+          }
+        }
+      }
+
+      const current = state.speakerQueue[0];
+      const spFlag = document.getElementById('spotlightFlag');
+      const spName = document.getElementById('spotlightSpeakerName');
+      const spStatus = document.getElementById('spotlightSpeakerStatus');
+
+      if (state.mode === 'Unmoderated Caucus') {
+        if (spFlag) spFlag.textContent = '🤝';
+        if (spName) spName.textContent = 'Unmoderated Caucus';
+        if (spStatus) spStatus.textContent = 'Informal floor consultation in progress';
+      } else if (current) {
+        if (spFlag) spFlag.textContent = getFlag(current);
+        if (spName) spName.textContent = current;
+        if (spStatus) spStatus.textContent = timerId ? 'Speaking now' : 'Ready to speak';
+      } else {
+        if (spFlag) spFlag.textContent = '🌐';
+        if (spName) spName.textContent = 'No Speaker Selected';
+        if (spStatus) spStatus.textContent = 'Add a delegate to begin';
+      }
+
+      updateTimerVisuals();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    Object.assign(window, {
+      switchScreen, startFreshWizard, resumeSavedSession, joinSessionByCodeSubmit,
+      copyActiveSessionCode, copySessionInviteLink, syncSetupMeta, addSetupChair, removeSetupChair,
+      addSingleSetupDelegate, addBundle, autoMatchAndAdd, removeSetupDelegate, clearSetupDelegations,
+      goToRollCall, setDelegateAttendance, setAllRollCall, addSeatInRollCall, beginLiveSession,
+      toggleSidebarTopicInput, saveSidebarTopic, toggleSidebarSeatInput, addSeatInSidebar,
+      enqueueDelegate, sidebarQuickQueueSubmit, addSelectedToQueue, queueAllPresentToGsl,
+      openResetDelegateListModal, wipeGslQueueOnly, replaceEntireDelegateRoster,
+      removeQueueItem, handleCircleDragStart, handleCircleDragOver,
+      handleCircleDragLeave, handleCircleDrop, handleCircleDragEnd,
+      toggleCurrentTimer, resetCurrentTimer, adjustTimerSeconds, setStageSpeakerDuration,
+      logSpeakerYield, completeSpeakerTurn, openFloorPointsModal, renderFloorPointsAskerChips,
+      pickFloorPointAsker, selectFloorPointType, addFloorPointEntry, skipFloorPointsAndAdvance,
+      revertPointEntry, revertLastPoint, togglePointStatus, openFloorPointsLogModal,
+      toggleMotionStatus, revertMotionEntry, openDelegateDrawer, openMotionModal,
+      selectMotionTab, setMotionMins, setMotionSpk, updateMotionSpeakerCalc, submitMotion,
+      endCaucusToGsl, openLeaderboardModal, exportLeaderboardCsv, openChitsModal,
+      submitNewChit, toggleChitValidity, deleteChitEntry, openDocumentsModal, switchDocTab,
+      submitDocument, openDocVotePanel, calcDocVoteResult, openDataSavesModal,
+      saveNamedSnapshot, loadSnapshotById, deleteSnapshotById, exportSessionJson,
+      importSessionJson, wipeAllDataToFresh
+    });
+
+    window.onload = function () {
+      if (window.lucide) lucide.createIcons();
+      syncRoomCodeBadges();
+      switchScreen(state.screen || 'landing', true);
+      initSyncPromise = initFirebase();
+    };
+  </script>
+</body>
+</html>
